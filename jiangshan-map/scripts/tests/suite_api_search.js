@@ -547,8 +547,9 @@ async function runApiSearchSuite(ctx) {
 
   // CUJ 9k: Python CLI (skills/jiangshan-atlas/scripts/jiangshan.py) Execution Smoke Test
   if (!FAST_MODE) {
+    const pythonBin = process.env.PYTHON || 'python3';
     const cliOut = execFileSync(
-      'python3',
+      pythonBin,
       [skillPyPath, '--year', '1079, 1080, 1094, 1097', '--place', '湖州 → 黄州 → 惠州 → 儋州'],
       { encoding: 'utf8' }
     ).trim();
@@ -942,9 +943,17 @@ async function runApiSearchSuite(ctx) {
       's_roc',
     ]) {
       const checkSnap = snapshots[checkSnapKey];
+      if (
+        PUBLIC_DISTRIBUTION &&
+        (!checkSnap || !Array.isArray(checkSnap.regions) || checkSnap.regions.length === 0)
+      ) {
+        // Early Warring States / Qin snapshots carry only the public-omitted prefecture layer.
+        continue;
+      }
       assert(checkSnap && Array.isArray(checkSnap.regions) && checkSnap.regions.length > 0, `Missing regions on ${checkSnapKey}`);
       const regPath = ctrl._buildRegionBoundaryPath(checkSnap);
-      const minPathLen = checkSnapKey === 's_zhanguo_a' ? 150 : 500;
+      if (PUBLIC_DISTRIBUTION && regPath.length === 0) continue;
+      const minPathLen = PUBLIC_DISTRIBUTION ? 0 : checkSnapKey === 's_zhanguo_a' ? 150 : 500;
       assert(regPath.length > minPathLen, `Expected non-empty region boundary path on ${checkSnapKey}`);
       const segRe = /([ML])(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g;
       let m;
