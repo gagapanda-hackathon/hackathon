@@ -316,7 +316,7 @@ function call(path, { method = 'GET', headers = {}, body } = {}, customEnv = env
   const post3 = await call('/messages', {
     method: 'POST',
     headers: {
-      Referer: './?year=741',
+      Referer: 'https://example.com/?year=741',
       'CF-Connecting-IP': '9.9.9.9',
       'Content-Type': 'application/json',
     },
@@ -470,7 +470,7 @@ function call(path, { method = 'GET', headers = {}, body } = {}, customEnv = env
       ...env,
       NOTIFY_WEBHOOK_URL: 'https://hooks.example/notify',
       RESEND_API_KEY: 're_test_123',
-      NOTIFY_EMAIL_TO: '',
+      NOTIFY_EMAIL_TO: 'ops@example.com',
     };
     const res = await call(
       '/messages',
@@ -491,7 +491,7 @@ function call(path, { method = 'GET', headers = {}, body } = {}, customEnv = env
     assert.strictEqual(notified.length, 2);
     assert.strictEqual(notified[0].url, 'https://hooks.example/notify');
     assert.strictEqual(notified[1].url, 'https://api.resend.com/emails');
-    assert.deepStrictEqual(notified[1].body.to, ['']);
+    assert.deepStrictEqual(notified[1].body.to, ['ops@example.com']);
   } finally {
     globalThis.fetch = origFetch;
   }

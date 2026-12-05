@@ -4,7 +4,7 @@
 > Interactive historical atlas timeline of China from the Warring States (403 BCE) to the present (2026 CE), featuring dynastic territories, administrative divisions (zhou/jun/fu/dao/lu/sheng), ancient-to-modern place genealogy, strategic passes, and historical journeys.
 
 - Canonical Live URL (官方网站): ./
-- Repository (开源仓库): https://github.com//jiangshan-map
+- Repository (开源仓库): https://github.com/DeanChensj/jiangshan-map
 - Sitemap: ./sitemap.xml
 - Agent Skill: `skills/jiangshan-atlas/SKILL.md`
 - Local MCP Server (Stdio JSON-RPC 2.0): `node scripts/mcp_server.js`

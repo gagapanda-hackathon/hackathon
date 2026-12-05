@@ -218,7 +218,7 @@ python3 skills/jiangshan-atlas/scripts/jiangshan.py --year 1079,1080,1094,1097 -
 依存関係もビルドの手順も必要ありません。クローンして、任意の静的な HTTP サーバーで配信します。
 
 ```bash
-git clone https://github.com//jiangshan-map.git
+git clone https://github.com/DeanChensj/jiangshan-map.git
 cd jiangshan-map
 python3 -m http.server 8000
 ```
@@ -294,19 +294,19 @@ hit.prefecture;                  // null unless exported with --with-prefectures
 
 **おおよその境界**：この地図の歴史上の領域と行政境界は、おおまかな管轄を示す概略的な近似です。科学的な測量によるものではなく、正確な、あるいは権威ある境界として引用しないでください。
 
-**このプロジェクトの再利用**：GPL-3.0 のレイヤーを再利用するときは、https://github.com//jiangshan-map へのリンクとともに **江山时序 Jiangshan Atlas** のクレジットを記し、上に挙げた出典も引用してください。郡州府レイヤーが写っているスクリーンショットにも、CHGIS の条件が適用されます。
+**このプロジェクトの再利用**：GPL-3.0 のレイヤーを再利用するときは、https://github.com/DeanChensj/jiangshan-map へのリンクとともに **江山时序 Jiangshan Atlas** のクレジットを記し、上に挙げた出典も引用してください。郡州府レイヤーが写っているスクリーンショットにも、CHGIS の条件が適用されます。
 
 **フォーク、ミラー、派生プロジェクト**：このプロジェクトをもとにした開発や、独自のデプロイを歓迎します。その際は次の点をお願いします。
 - コードを新しいリポジトリにコピーするのではなく、GitHub の **Fork** ボタンでリポジトリを作成してください。訪問者が上流のプロジェクトを見つけやすくなり、今後の更新も取り込みやすくなります。
-- サイト上に https://github.com//jiangshan-map への見えるリンクを残してください（ページ内の GitHub リンクで十分です。削除しないでください）。
+- サイト上に https://github.com/DeanChensj/jiangshan-map への見えるリンクを残してください（ページ内の GitHub リンクで十分です。削除しないでください）。
 - サイトと README に、公式サイトではなく第三者によるデプロイまたは派生プロジェクトであることを明記してください。
 
 **プロジェクト名**：公式サイトは ./ です。第三者によるデプロイや派生プロジェクトは、江山时序 / Chronicles of the Realm の公式サイトであるかのように見せないでください。「江山时序をもとにした」「江山时序の非公式ミラー」といった表記は問題ありません。
 
-**権利者の方へ**：このリポジトリの内容について権利をお持ちで、不適切な利用だとお考えの場合は、[issue](https://github.com//jiangshan-map/issues) でお知らせください。確認のうえ対応し、必要に応じて削除します。
+**権利者の方へ**：このリポジトリの内容について権利をお持ちで、不適切な利用だとお考えの場合は、[issue](https://github.com/DeanChensj/jiangshan-map/issues) でお知らせください。確認のうえ対応し、必要に応じて削除します。
 
 **コントリビュート**：リポジトリの構成、データの規約、検証のチェックについては [CONTRIBUTING.md](CONTRIBUTING.md)（[中文贡献指南](CONTRIBUTING_ZH.md)）をご覧ください。
 
-**データの誤りの報告**：年代・地名・記述の誤りを見つけたら、[データ修正の issue](https://github.com//jiangshan-map/issues/new?template=data-error.yml) を作成してください。出典があれば添えてください。
+**データの誤りの報告**：年代・地名・記述の誤りを見つけたら、[データ修正の issue](https://github.com/DeanChensj/jiangshan-map/issues/new?template=data-error.yml) を作成してください。出典があれば添えてください。
 
 Copyright © 2026 . 上記の例外を除き、GPL-3.0 で公開しています（[LICENSE](LICENSE) をご覧ください）。

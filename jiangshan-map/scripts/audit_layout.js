@@ -77,25 +77,43 @@ window.addEventListener('load', () => {
     document.body.style.width = targetW + 'px';
     window.dispatchEvent(new Event('resize'));
   }
-  setTimeout(() => {
-    const ctrl = window.atlas;
-    const rectOf = (sel) => {
-      const el = document.querySelector(sel);
-      if (!el) return null;
-      const r = el.getBoundingClientRect();
-      const cs = window.getComputedStyle(el);
-      return {
-        left: Number(r.left.toFixed(2)),
-        top: Number(r.top.toFixed(2)),
-        right: Number(r.right.toFixed(2)),
-        bottom: Number(r.bottom.toFixed(2)),
-        width: Number(r.width.toFixed(2)),
-        height: Number(r.height.toFixed(2)),
-        visibility: cs.visibility,
-        display: cs.display,
-        opacity: Number(cs.opacity),
-      };
+  const rectOf = (sel) => {
+    const el = document.querySelector(sel);
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    const cs = window.getComputedStyle(el);
+    return {
+      left: Number(r.left.toFixed(2)),
+      top: Number(r.top.toFixed(2)),
+      right: Number(r.right.toFixed(2)),
+      bottom: Number(r.bottom.toFixed(2)),
+      width: Number(r.width.toFixed(2)),
+      height: Number(r.height.toFixed(2)),
+      visibility: cs.visibility,
+      display: cs.display,
+      opacity: Number(cs.opacity),
     };
+  };
+  // The legend is filled after boot, so a fixed delay samples a partly populated
+  // layout (a wider #map-key that overlaps the bottom-right dock) on slow runs.
+  // Poll until the booted controller's HUD geometry is identical twice in a row.
+  const SETTLE_SELECTORS = ['#map-key', '#canvas-br-dock', '#nav-bar', '#map-search-box', '#scrubber-dock'];
+  const fingerprint = () =>
+    JSON.stringify([Boolean(window.atlas && window.atlas._bootDone), ...SETTLE_SELECTORS.map(rectOf)]);
+  const settle = (done, budget = 3000, stepMs = 50) => {
+    const started = Date.now();
+    let last = null;
+    const tick = () => {
+      const now = fingerprint();
+      if (now === last) return done();
+      last = now;
+      if (Date.now() - started > budget) return done();
+      setTimeout(tick, stepMs);
+    };
+    tick();
+  };
+  settle(() => {
+    const ctrl = window.atlas;
     const snapshotState = () => ({
       vw: targetW,
       vh: targetH,
@@ -137,7 +155,7 @@ window.addEventListener('load', () => {
     out.type = 'application/json';
     out.textContent = JSON.stringify(states);
     document.body.appendChild(out);
-  }, 120);
+  });
 });
 </script>
 `;

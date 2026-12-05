@@ -3547,7 +3547,9 @@ html[lang="en"] .genealogy-list li {
   #map-key {
     left: 8px;
     bottom: 8px;
-    max-width: calc(100% - 16px);
+    /* The bottom-right dock (hidden 复位视图 button + scale bar) sits at right:8px;
+       keep the legend clear of it instead of letting it run the full width. */
+    max-width: calc(100% - 160px);
     padding: 5px 8px;
     font-size: 11px;
     gap: 3px;
@@ -3556,9 +3558,11 @@ html[lang="en"] .genealogy-list li {
     font-size: 11px;
   }
   #canvas-br-dock {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
     right: 8px;
     bottom: 8px;
-    gap: 6px;
   }
   .canvas-reset-btn {
     padding: 4px 8px;
