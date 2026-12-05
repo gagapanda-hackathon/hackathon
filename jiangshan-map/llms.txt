@@ -4,7 +4,7 @@
 > Interactive historical atlas timeline of China from the Warring States (403 BCE) to the present (2026 CE), featuring dynastic territories, administrative divisions (zhou/jun/fu/dao/lu/sheng), ancient-to-modern place genealogy, strategic passes, and historical journeys.
 
 - Canonical Live URL (官方网站): ./
-- Repository (开源仓库): https://github.com/DeanChensj/jiangshan-map
+- Repository (开源仓库): https://github.com//jiangshan-map
 - Sitemap: ./sitemap.xml
 - Agent Skill: `skills/jiangshan-atlas/SKILL.md`
 - Local MCP Server (Stdio JSON-RPC 2.0): `node scripts/mcp_server.js`
@@ -83,6 +83,17 @@ For browser agents, Playwright scripts, WebMCP browsers, or desktop MCP clients 
   Opens a figure's Person Chronicle on the map or searches across all cities, passes, landmarks, figures, eras, and events.
 
 For person inspections, `person.span` (solo) and `person.profiles[].span` (multi-person) are `[birthYear, deathYear]` with negative years for BCE and explicit `null` for unrecorded endpoints. For example, Han Xin is `[null, -196]`; a dynamically resolved monarch with only an inferred event window is `[null, null]`. Internal chronology placeholders are not public life dates. Storyline and relic date ranges retain their existing meaning. The CLI `--person ... --inspect` and MCP `inspect_person` return these same fields.
+
+### 2.0 comparison, experiments and inquiry tutor
+
+- `atlasAPI.comparePeriods({yearA, yearB, mode?})` supports split/swipe/overlay using the existing snapshots. Boundaries are illustrative; missing historical-prefecture geometry is not fabricated. No exact area statistics are provided.
+- `atlasAPI.listExperiments()`, `getExperiment(id)`, `runExperiment({experimentId, selectedYear, inputs, baseline?})`, `compareRuns(a, b)` use the deterministic experiment engine. The runnable definition is `silk_road_route_v1`; simulations are teaching assumptions, not historical facts. Routes do not have identical endpoints. The Yellow River experiment is data_pending.
+- `await atlasAPI.askTutor({message, context?})` lazy-loads the tutor. Context can include year, place, compare settings and experiment inputs/baseline; omit it to use current page state. Answers contain evidence, questions, approved map-action candidates, uncertainties, nextTask, service mode and toolTrace. Actions require an explicit user click. No arbitrary code or coordinates from a model are executed.
+- The optional Node 20+ gateway is `server/ai/tutor_gateway.cjs`. POST `/api/ai/tutor` accepts bounded JSON; no gateway/key falls back to local retrieval and rule prompts. All model credentials remain server-side. Models may refine follow-up questions/tasks, while retrieved factual answers, evidence and deterministic numbers remain sealed. Real-provider deployment is not yet validated.
+- Stdio MCP now exposes eight tools: the original `inspect_place`, `inspect_person`, `search_atlas`, plus `list_experiments`, `run_experiment`, `compare_periods`, `get_evidence`, `get_learning_summary`. Use tools/list for exact schemas. Comparison returns metadata/summary, not full geometry. Evidence reads existing references only; missing references explicitly remain missing. A linked source is not a new verification of the source text.
+- There is no implemented learner-profile store yet. `get_learning_summary({})` returns not_available unless a minimal skill summary is explicitly supplied. Tutor sessions are in-memory and do not upload full learning history or experiment reflections.
+
+Current run instructions and verification limits: `docs/2.0-runbook.md`, `docs/2.0-round3-acceptance.md`.
 
 ## 3. Dynasty Timeline Coverage (`-403` to `2026`)
 

@@ -42,16 +42,7 @@
       "s_zhanguo_a/阿拉干",
       "s_zhanguo_a/岛夷诸部"
     ],
-    "prefectures": [
-      "s_zhanguo_a/关中（内史）",
-      "s_zhanguo_a/上郡",
-      "s_zhanguo_a/上党郡"
-    ],
-    "regions": [
-      "s_zhanguo_a/关中（内史）",
-      "s_zhanguo_a/上郡",
-      "s_zhanguo_a/上党郡"
-    ]
+    "regions": []
   },
   "features": [
     {

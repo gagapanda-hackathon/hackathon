@@ -1,34 +1,26 @@
-# 项目说明与数据来源
+# 上游与数据来源
 
-本目录为团队开发副本，包含中国历史交互地图程序（时间轴、疆域政区、人物行迹、地名与史料）。
+本目录是基于「江山时序 Jiangshan Atlas」的团队开发副本。
+上游为 https://github.com/DeanChensj/jiangshan-map，基线提交为 `64ee0b91db2cfafd5a66b69390af42e34e1c508a`。保留原作者声明和 GPL-3.0 许可证。
+本副本于 2026-12-05 整理。
 
-## 运行
+本副本包含地图程序、可分发的历史疆域与一级政区、人物行迹、地名和史料等。
+整理时移除了 CHGIS / Hartwell 派生的郡、州、府级边界及其基准文件，重新生成了地图数据包。
+DataV GeoAtlas 的现代省界也未打包，原始预览图由 README 链接到上游。
 
-在本目录启动任意静态 HTTP 服务即可浏览：
+可在本目录启动静态 HTTP 服务浏览。上游依赖郡州府或现代省界数据的演示和测试需要对应图层。
+查看完整地图可使用上游在线版 https://deanchen.me/jiangshan-map/ 。
 
-```bash
-python3 -m http.server 8000
-```
+## 第二轮整合（2026-12-05）
 
-然后访问 `http://localhost:8000/`。
+用户更新解压于 `../hackathon-main/jiangshan-map/`，已将其中的界面、同源站点链接、反馈与部署配置整合至本目录，并保留第一轮时空对比。新增的 DataV 现代省界来自用户已提供的 `js/china_geo_data.js`（35 项），并非重新下载或生成；使用与分发仍须遵守原数据条款。
 
-## 数据来源与授权
+更新副本中的历史运行包含 CHGIS/Hartwell 郡州府数据，但其 GeoJSON 源与运行包不一致。本目录继续以已有可分发 GeoJSON 构建历史快照，不将该运行包重新打包。前文“现代省界未打包”描述的是第一轮基线；当前能力见 `data/dataset-profile.json`。原作者和本文件记录的源码基线声明保持有效。
 
-- 代码与自行整理的数据采用 **GPL-3.0**（见 `LICENSE`）。
-- 历史疆域轮廓、一级政区（刺史部 / 道 / 路 / 省）依据史籍绘制。
-- 郡 / 州 / 府级边界源自 **CHGIS V6** 与 **Robert M. Hartwell China Historical GIS**，仅限学术、非商业用途，不再分发。引用格式：
+## 第三轮后更新整合（2026-12-05）
 
-  > CHGIS, Version: 6. © Fairbank Center for Chinese Studies of Harvard University and the Center for Historical Geographical Studies of Fudan University, 2016.
+保留对比、丝路实验与导师增量。用户新增的 CI 已适配到外层仓库，静态产物只打包公开运行文件及原许可证，不包含服务端配置或可编辑历史几何源。新提供的郡州府基准计数原样保存于 `data/atlas/reference/` 并登记校验和，仅作参考；历史郡州府几何仍未提供，没有重新打包受限运行数据。整合与未通过项见 `docs/2.0-update-integration.md`。
 
-- 现代省界来自 DataV GeoAtlas，按其条款使用。
-- 河流、湖泊与周边国家为公有领域数据。
-- 地形晕渲基于公有领域的 SRTM / GMTED2010 / ETOPO1 渲染。
-- 古琴录音来自 Wikimedia Commons（公有领域）。
+## 双版本整合（2026-12-05）
 
-## 边界说明
-
-地图中的疆域与政区边界为示意性近似，用于直观呈现各时期大致管辖范围，非测绘成果，不应作为精确或权威边界依据引用。
-
-## 参考资料
-
-边界依据史籍并参照谭其骧主编《中国历史地图集》核对；本仓库不包含该图集的任何图像或数据。
+本次用户更新补齐了完整郡州府源，并要求公开版、本地版都保留。整合根目录和 Pages / 静态 Docker 产物继续只包含可分发的历史几何，生成包与上次验收数据一致。完整输入保留在忽略的嵌套目录；`_academic` 从该输入生成，包含 CHGIS/Hartwell 派生层，仅供本机学术非商用，禁止再分发。发布流程会拒绝学术版。前述“未提供”是当时的公开版基线记录，当前双版本范围见 `docs/2.0-dual-distribution.md`。

@@ -1,5 +1,7 @@
 # 江山时序 · Chronicles of the Realm
 
+团队 2.0 当前提供公开版与本地学术版：对比、丝路实验、导师共用代码；学术版增加用户提供的郡州府图层，仅本机学术非商用，不得再分发。启动方法、验证结果和未通过项见 [双版本整合说明](docs/2.0-dual-distribution.md) 与 [运行说明](docs/2.0-runbook.md)。
+
 <p align="left">
   <a href="README.md">English</a> · <strong>简体中文</strong> · <a href="README_ZH_HANT.md">繁體中文</a> · <a href="README_JA.md">日本語</a>
 </p>

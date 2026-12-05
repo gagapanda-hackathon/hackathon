@@ -1,0 +1,159 @@
+{
+  "node": "v24.22.3",
+  "platform": "win32",
+  "checks": [
+    {
+      "name": "build",
+      "command": "node scripts/build_atlas.js --check",
+      "exitCode": 0,
+      "status": "PASS",
+      "elapsedMs": 1298.9738,
+      "output": "✓ data/atlas/ is formatted and js/atlas_snapshots.js / js/atlas_boot.js are up to date\n"
+    },
+    {
+      "name": "sources",
+      "command": "node scripts/audit_sources.js --check",
+      "exitCode": 0,
+      "status": "PASS",
+      "elapsedMs": 238.24700000000007,
+      "output": "Source coverage\n  milestone     195 / 552    35.3%\n  event         377 / 894    42.2%\n  journey        72 / 105    68.6%\n  person        199 / 199   100.0%\n  total         843 / 1750   48.2%\n✓ Sources OK (843 records referenced, 907 grandfathered)\n"
+    },
+    {
+      "name": "hashes",
+      "command": "node scripts/sync_version.js --check",
+      "exitCode": 0,
+      "status": "PASS",
+      "elapsedMs": 132.01920000000018,
+      "output": "✓ Asset content hashes verified across 30 bundles in index.html & js/app.js\n"
+    },
+    {
+      "name": "feedback-worker",
+      "command": "node workers/feedback/test.js",
+      "exitCode": 0,
+      "status": "PASS",
+      "elapsedMs": 151.93640000000005,
+      "output": "✓ feedback Worker: public/private separation, moderation, pagination, rate limit, deletion, and notifications OK\n"
+    },
+    {
+      "name": "stats-worker",
+      "command": "node workers/stats/test.js",
+      "exitCode": 0,
+      "status": "PASS",
+      "elapsedMs": 171.0682999999999,
+      "output": "✓ stats Worker: accepts valid batches, rejects foreign origins and malformed input\n"
+    },
+    {
+      "name": "comparison-and-experiments",
+      "command": "node --test scripts/tests/compare.test.cjs scripts/tests/experiments.test.cjs",
+      "exitCode": 0,
+      "status": "PASS",
+      "elapsedMs": 824.8174000000001,
+      "output": "✔ year resolution reuses the controller across every supported year and phase boundary (3.9891ms)\n✔ state validates numeric limits, modes, missing prefectures and layer types (0.6265ms)\n✔ actual Qin/Han pair uses existing snapshots and preserves legacy API results (125.3368ms)\n✔ concurrent identical snapshot loads share one pending promise (0.3775ms)\n✔ latest request wins, including when old requests fail or comparison closes (0.4976ms)\n✔ a newer invalid selection invalidates an older pending comparison (0.2633ms)\n✔ missing data and legacy empty placeholders produce explicit errors, with retry (0.5775ms)\n✔ summary never infers continuity from an unreviewed same-name match (0.2546ms)\n✔ deep links round-trip all presentation state without losing existing place links (1.1062ms)\n✔ explicit dataset profile validates omitted geometry instead of manufacturing it (0.5726ms)\n✔ original MCP initialize/tools/list contracts still expose all three read-only tools (0.2559ms)\n✔ all 224 snapshots load after modern province integration (2.9835ms)\n✔ actual stdio MCP process responds to initialize/list and the three original tools (328.6223ms)\nexperiment model average: 0.040 ms (100 runs)\n✔ Haversine has known equatorial, identical-point and antipodal distances (1.3467ms)\n✔ route length sums within segments and never invents links between disconnected parts (0.223ms)\n✔ validity spans are inclusive and exclude inapplicable candidates from normalization/ranking (1.0221ms)\n✔ all model numbers and years are validated without coercing strings, null or NaN (0.3772ms)\n✔ empty candidate sets and non-whitelisted experiments never produce simulated geometry (0.4123ms)\n✔ same model/data/input is reproducible and costs equal the sum of contributions (1.1298ms)\n✔ changing route-specific risks changes ranking with an exact explanation in contributions (0.7673ms)\n✔ baseline comparisons require the same year, model and data version (0.78ms)\n✔ corrupt/oversized/unavailable local storage recovers; output is recalculated rather than trusted (0.6118ms)\n✔ standalone printable report escapes reflection and includes model, formula, inputs and provenance (0.5432ms)\n✔ MCP uses the exact shared model and rejects invalid input in a structured tool error (1.0226ms)\n✔ model calculation meets the 100ms teaching budget on this host (5.3323ms)\nℹ tests 25\nℹ suites 0\nℹ pass 25\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 694.2333\n"
+    },
+    {
+      "name": "core",
+      "command": "node scripts/validate_atlas.js --fast --suite=core",
+      "exitCode": 0,
+      "status": "PASS",
+      "elapsedMs": 3021.3039000000003,
+      "output": "✓ Jiangshan Atlas suite [core] (fast) passed in 2877.2 ms\n"
+    },
+    {
+      "name": "api",
+      "command": "node scripts/validate_atlas.js --fast --suite=api",
+      "exitCode": 1,
+      "status": "KNOWN_DATA_GAP",
+      "elapsedMs": 4887.967600000001,
+      "output": "  [boundary equivalence] 9 snapshots, 1092 anchors, 6 margin/threshold fixtures\nAssertionError [ERR_ASSERTION]: Expected _syncTracedPrefecture to mark containing prefecture (黄州) with .is-traced\n    at Object.runApiSearchSuite [as fn] (D:\\C\\hack\\hackathon-main\\jiangshan-map\\scripts\\tests\\suite_api_search.js:1270:3)\n    at main (D:\\C\\hack\\hackathon-main\\jiangshan-map\\scripts\\validate_atlas.js:81:17)\n    at Object.<anonymous> (D:\\C\\hack\\hackathon-main\\jiangshan-map\\scripts\\validate_atlas.js:116:1)\n    at Module._compile (node:internal/modules/cjs/loader:1929:14)\n    at Object..js (node:internal/modules/cjs/loader:2060:10)\n    at Module.load (node:internal/modules/cjs/loader:1651:32)\n    at Module._load (node:internal/modules/cjs/loader:1443:12)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)\n    at node:internal/main/run_main_module:33:47 {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: false,\n  expected: true,\n  operator: '==',\n  diff: 'simple'\n}\n"
+    },
+    {
+      "name": "trace",
+      "command": "node scripts/validate_atlas.js --fast --suite=trace",
+      "exitCode": 1,
+      "status": "KNOWN_DATA_GAP",
+      "elapsedMs": 323.70960000000014,
+      "output": "AssertionError [ERR_ASSERTION]: Expected Qing row at Jingzhou not to show misleading 100 km neighbor 宜昌府, got <span class=\"t-era\">清</span><span class=\"t-val\">湖北（省）<span class=\"t-sub\">属 清 · 邻近古城：荆门州（78 km）</span></span>\n    at Object.runTraceGenealogySuite [as fn] (D:\\C\\hack\\hackathon-main\\jiangshan-map\\scripts\\tests\\suite_trace_genealogy.js:323:3)\n    at main (D:\\C\\hack\\hackathon-main\\jiangshan-map\\scripts\\validate_atlas.js:81:17)\n    at Object.<anonymous> (D:\\C\\hack\\hackathon-main\\jiangshan-map\\scripts\\validate_atlas.js:116:1)\n    at Module._compile (node:internal/modules/cjs/loader:1929:14)\n    at Object..js (node:internal/modules/cjs/loader:2060:10)\n    at Module.load (node:internal/modules/cjs/loader:1651:32)\n    at Module._load (node:internal/modules/cjs/loader:1443:12)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)\n    at node:internal/main/run_main_module:33:47 {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: false,\n  expected: true,\n  operator: '==',\n  diff: 'simple'\n}\n"
+    },
+    {
+      "name": "cartography",
+      "command": "node scripts/validate_atlas.js --fast --suite=cartography",
+      "exitCode": 0,
+      "status": "PASS",
+      "elapsedMs": 547.7240999999995,
+      "output": "  [timeline zoom] wheel zoom, touch long-press zoom/edge-pan/release, dblclick reset, zoom ticks, inline editor & scroll verified\n✓ Jiangshan Atlas suite [cartography] (fast) passed in 392.3 ms\n"
+    },
+    {
+      "name": "ui",
+      "command": "node scripts/validate_atlas.js --fast --suite=ui",
+      "exitCode": 1,
+      "status": "KNOWN_DATA_GAP",
+      "elapsedMs": 320.0640999999996,
+      "output": "AssertionError [ERR_ASSERTION]: \"齐\" search must consolidate cross-dynasty 齐郡 rows into 1 entry\n\n0 !== 1\n\n    at Object.runSearchRuntimeSuite [as fn] (D:\\C\\hack\\hackathon-main\\jiangshan-map\\scripts\\tests\\suite_search_runtime.js:194:14)\n    at main (D:\\C\\hack\\hackathon-main\\jiangshan-map\\scripts\\validate_atlas.js:81:17)\n    at Object.<anonymous> (D:\\C\\hack\\hackathon-main\\jiangshan-map\\scripts\\validate_atlas.js:116:1)\n    at Module._compile (node:internal/modules/cjs/loader:1929:14)\n    at Object..js (node:internal/modules/cjs/loader:2060:10)\n    at Module.load (node:internal/modules/cjs/loader:1651:32)\n    at Module._load (node:internal/modules/cjs/loader:1443:12)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)\n    at node:internal/main/run_main_module:33:47 {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: 0,\n  expected: 1,\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n"
+    },
+    {
+      "name": "public-distribution",
+      "command": "node scripts/check_distribution.cjs",
+      "exitCode": 0,
+      "status": "PASS",
+      "elapsedMs": 1239.9595000000008,
+      "output": "{\"distribution\":\"public\",\"historicalPrefectures\":\"omitted\"}\n"
+    },
+    {
+      "name": "prefecture-availability",
+      "command": "node scripts/audit_prefectures.js --check",
+      "exitCode": 0,
+      "status": "PASS",
+      "elapsedMs": 328.40829999999914,
+      "output": "NOT_AVAILABLE: historical prefecture geometry is omitted (0 layers; 221 reference entries). Geometry quality is unverified.\n"
+    },
+    {
+      "name": "topic-metadata",
+      "command": "node scripts/build_seo_topics.js --check",
+      "exitCode": 0,
+      "status": "PASS",
+      "elapsedMs": 2169.6237,
+      "output": "✓ Verified 141 generated topic pages; tracked sitemap.xml, index.html, and llms.txt are up to date\n"
+    },
+    {
+      "name": "topic-history",
+      "command": "node scripts/audit_topics.js --check",
+      "exitCode": 1,
+      "status": "FAIL",
+      "elapsedMs": 2382.0838999999996,
+      "output": "✗ Topic audit failed with 2 error(s):\n  - [place-yangzhou.html] place-yangzhou 东汉 row must use 广陵郡 and not 寿春\n  - [sushi-exile.html] 1094 Huizhou stop must show taboo-renamed 惠州 rather than 祯州\n"
+    },
+    {
+      "name": "performance-budget",
+      "command": "node scripts/perf_budget.js --check",
+      "exitCode": 0,
+      "status": "PASS",
+      "elapsedMs": 257.53619999999864,
+      "output": "✓ First-paint sync script gzip budget OK: 356.7 KB / 356.7 KB (9 sync scripts; 1380.7 KB deferred in 17 lazy bundles)\n"
+    },
+    {
+      "name": "tutor-domain-gateway",
+      "command": "node --test scripts/tests/tutor.test.cjs",
+      "exitCode": 0,
+      "status": "PASS",
+      "elapsedMs": 796.8408999999992,
+      "output": "✔ shared domain retains five existing tools and exposes exactly three new allowlisted tools (2.1998ms)\n✔ evidence only uses existing books/chapters and preserves missing state (51.9295ms)\n✔ learning summary never invents a profile or accepts names/history (0.3015ms)\n✔ request schema enforces year, length, numeric inputs, bounded history and minimal context (0.4159ms)\n✔ 河西 inquiry searches before answering and distinguishes corridor record from a primary source (44.4432ms)\n✔ existing 赤壁 / 长安 / 苏轼 entities are retrieved and actionable without inventing coordinates (26.5057ms)\n✔ experiment explanation recomputes exact costs/baseline, formula, assumptions and version (2.0293ms)\n✔ response schema and model gate reject forged evidence, book chapters, facts and map actions (7.2392ms)\n✔ gateway with no key uses rule mode, makes no provider call and hides all credential/config data (56.741ms)\n✔ gateway validates JSON, size, method, source origin and content type (14.878ms)\n✔ gateway limits requests per connection source without trusting a spoofed proxy header (8.3741ms)\n✔ provider adapter can refine questions, but sees only sealed minimal data and no conversation history (7.3442ms)\n✔ invalid model JSON / fake citations / upstream failure downgrade to grounded rules (29.4127ms)\n✔ timeout is bounded even when an upstream implementation never resolves (44.9111ms)\n✔ provider endpoint is server configured, refuses credentials/redirectable parameters and unsafe protocols (1.5077ms)\n✔ development server serves only public assets and never server source or env files (11.316ms)\n✔ stdio tool extension preserves JSON-RPC compatibility and source missing semantics (227.8871ms)\nℹ tests 17\nℹ suites 0\nℹ pass 17\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 706.6312\n"
+    },
+    {
+      "name": "update-integration",
+      "command": "node --test scripts/tests/integration.test.cjs",
+      "exitCode": 0,
+      "status": "PASS",
+      "elapsedMs": 2633.9987,
+      "output": "✔ staged site includes all three features and source evidence, while excluding server and editable atlas data (1840.8071ms)\n✔ stager refuses existing contents and output paths that could modify source files (1.7141ms)\n✔ missing public runtime dependencies fail the build before an output is written (5.7816ms)\n✔ supplied reference baseline remains intact but cannot imply available historical geometry (197.7382ms)\n✔ omitted-layer check rejects altered reference counts and untrusted reference paths (5.1194ms)\n✔ omitted geometry baseline cannot be rewritten to empty counts; real layers retain their original ratchet (356.1125ms)\nℹ tests 6\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2542.8397\n"
+    },
+    {
+      "name": "distribution-boundaries",
+      "command": "node --test scripts/tests/distribution.test.cjs",
+      "exitCode": 0,
+      "status": "PASS",
+      "elapsedMs": 5157.259000000002,
+      "output": "✔ public geometry and matching sources satisfy the publication check (1091.6775ms)\n✔ renaming a private runtime public cannot bypass the geometry check (3.7628ms)\n✔ local academic gateway accepts only loopback hosts (0.1982ms)\n✔ an empty runtime cannot pass as the public distribution (3.8131ms)\n✔ prefecture comparison remains disabled publicly and is explicit in the academic profile (66.4599ms)\n✔ academic build combines real source geometry with shared APIs and is rejected by the public packager (3759.0081ms)\nℹ tests 6\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 5068.795\n"
+    }
+  ],
+  "warning": "KNOWN_DATA_GAP is an unresolved upstream assertion requiring omitted historical-prefecture geometry; modern provinces are now provided. It is not a passing full regression. No suite was skipped or rewritten to fabricate geometry."
+}

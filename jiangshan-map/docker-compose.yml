@@ -9,3 +9,21 @@ services:
     ports:
       - "8008:80"
     restart: unless-stopped
+  jiangshan-tutor:
+    profiles: ["ai"]
+    build:
+      context: .
+      dockerfile: server/ai/Dockerfile
+    environment:
+      AI_HOST: "0.0.0.0"
+      AI_PORT: "8787"
+      AI_TRUST_PROXY: "1"
+      AI_PROVIDER: "${AI_PROVIDER:-}"
+      AI_MODEL: "${AI_MODEL:-}"
+      AI_API_KEY: "${AI_API_KEY:-}"
+      AI_API_BASE_URL: "${AI_API_BASE_URL:-}"
+      AI_REQUEST_TIMEOUT_MS: "${AI_REQUEST_TIMEOUT_MS:-12000}"
+      AI_RATE_LIMIT_PER_MINUTE: "${AI_RATE_LIMIT_PER_MINUTE:-20}"
+      ATLAS_PUBLIC_BASE_URL: "${ATLAS_PUBLIC_BASE_URL:-http://localhost:8008}"
+    expose: ["8787"]
+    restart: unless-stopped

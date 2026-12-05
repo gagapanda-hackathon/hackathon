@@ -48,6 +48,8 @@ function findChromeBinary() {
     } catch (_) {}
   }
   candidates.push(
+    'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+    'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
     '/usr/bin/google-chrome',
     '/usr/bin/google-chrome-stable',
     '/usr/bin/chromium',
@@ -306,3 +308,4 @@ function main() {
 if (require.main === module) {
   main();
 }
+module.exports = { findChromeBinary };

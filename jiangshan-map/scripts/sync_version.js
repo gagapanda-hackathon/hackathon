@@ -38,6 +38,12 @@ const SYNC_CONTROLLER_SCRIPTS = [
 
 const STATIC_TAG_ASSETS = [
   'css/style.css',
+  'css/compare.css',
+  'js/atlas_compare.js',
+  'css/experiments.css',
+  'js/atlas_experiments.js',
+  'css/tutor.css',
+  'js/atlas_tutor_boot.js',
   'js/china_geo_data.js',
   'js/atlas_boot.js',
   'js/map_data.js',
@@ -46,6 +52,9 @@ const STATIC_TAG_ASSETS = [
 ];
 
 const LAZY_ATTR_ASSETS = [
+  { attr: 'data-v-tutor-domain', datasetKey: 'vTutorDomain', relPath: 'js/atlas_domain.js' },
+  { attr: 'data-v-tutor-core', datasetKey: 'vTutorCore', relPath: 'js/atlas_tutor_core.js' },
+  { attr: 'data-v-tutor', datasetKey: 'vTutor', relPath: 'js/atlas_tutor.js' },
   { attr: 'data-v-snapshots', datasetKey: 'vSnapshots', relPath: 'js/atlas_snapshots.js' },
   { attr: 'data-v-i18n', datasetKey: 'vI18n', relPath: 'js/i18n_dict.js' },
   { attr: 'data-v-lore', datasetKey: 'vLore', relPath: 'js/lore_detail.js' },

@@ -1,0 +1,104 @@
+{
+  "scenarios": {
+    "A": "PASS: Qin/Han; split/swipe/overlay; pointer/keyboard; shared camera; restore; deep link; PNG",
+    "F": "PASS: supplied modern provinces available; missing historical-prefecture layer disabled; simulated missing snapshot reports an error",
+    "B": "PASS: Silk Road model repeatable in browser/MCP; weights, invalid inputs, periods, route overlay, reports and storage",
+    "E": "PASS: comparison and experiments work with no AI service configured"
+  },
+  "experimentReport": {
+    "browserEqualsMcp": true,
+    "geometryConsistent": true,
+    "applicableRoutes741": 3,
+    "applicableRoutes1001": 2,
+    "baselineDelta": [
+      {
+        "routeId": "silk_hexi",
+        "costDelta": -5.5570647601129295,
+        "rankDelta": 1,
+        "contributions": {
+          "distance": -30.55706476011293,
+          "terrain": -12.5,
+          "risk": 37.5
+        }
+      },
+      {
+        "routeId": "silk_north",
+        "costDelta": -75,
+        "rankDelta": -2,
+        "contributions": {
+          "distance": -50,
+          "terrain": -12.5,
+          "risk": -12.5
+        }
+      },
+      {
+        "routeId": "silk_south",
+        "costDelta": 41.5182769001888,
+        "rankDelta": 1,
+        "contributions": {
+          "distance": -33.4817230998112,
+          "terrain": -12.5,
+          "risk": 87.5
+        }
+      }
+    ],
+    "mobile": {
+      "left": 8,
+      "right": 367,
+      "width": 375,
+      "body": 375
+    },
+    "persistedAndCleared": true,
+    "blockedStorageHandled": true,
+    "latestRequestWins": true
+  },
+  "panelFeedbackMs": 1.199999988079071,
+  "firstPairMs": 31.69999998807907,
+  "cachedPairMs": 33.80000001192093,
+  "mobile": {
+    "left": 8,
+    "right": 367,
+    "top": 419.046875,
+    "bottom": 708,
+    "width": 375,
+    "body": 375,
+    "mode": "swipe"
+  },
+  "mobileActionsReachable": true,
+  "landscape": {
+    "top": 170.421875,
+    "bottom": 275,
+    "height": 375,
+    "body": 812,
+    "width": 812
+  },
+  "png": {
+    "width": 1400,
+    "height": 980,
+    "size": 360458,
+    "background": [
+      243,
+      238,
+      228,
+      255
+    ]
+  },
+  "oldApiSmoke": {
+    "place": "唐",
+    "person": "sushi",
+    "hits": 4
+  },
+  "browserErrors": [],
+  "screenshotFiles": [
+    "baseline-desktop.png",
+    "compare-split-desktop.png",
+    "compare-overlay-desktop.png",
+    "compare-swipe-desktop.png",
+    "compare-mobile.png",
+    "experiment-desktop.png",
+    "experiment-results-desktop.png",
+    "experiment-mobile.png",
+    "experiment-results-mobile.png"
+  ],
+  "note": "Headless desktop Chromium on Windows; external font/telemetry requests blocked. Not a physical mobile-device benchmark."
+}

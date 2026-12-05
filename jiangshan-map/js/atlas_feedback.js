@@ -6,9 +6,9 @@
 (function () {
   'use strict';
 
-  const DEFAULT_API = 'https://feedback.localhost';
+  const DEFAULT_API = '';
   const CONTACT_EMAIL = '';
-  const GITHUB_ISSUES_URL = 'https://github.com/DeanChensj/jiangshan-map/issues';
+  const GITHUB_ISSUES_URL = 'https://github.com/gagapanda/hackathon/issues';
   const PAGE_SIZE = 20;
 
   function apiBase() {
@@ -255,6 +255,7 @@
       // Footer
       const foot = el('div', 'fb-foot');
       const copyEmailBtn = el('button', 'fb-foot-link');
+      copyEmailBtn.hidden = !CONTACT_EMAIL;
       copyEmailBtn.type = 'button';
       copyEmailBtn.id = 'act-feedback-copy-email';
 
@@ -511,6 +512,7 @@
       if (beforeId) qs.set('before', String(beforeId));
 
       try {
+        if (!apiBase()) throw new Error(this._fbText('Feedback service is not configured.', '反馈服务尚未配置；地图、对比和实验仍可使用。'));
         const res = await fetch(`${apiBase()}/messages?${qs.toString()}`);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
@@ -553,6 +555,7 @@
         );
         return;
       }
+      if (!apiBase()) { showNotice(this._fbText('Feedback service is not configured.', '反馈服务尚未配置，请先配置服务地址。'), true); return; }
 
       const payload = {
         site: 'jiangshan',

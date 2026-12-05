@@ -1,0 +1,27 @@
+.experiment-panel { width: min(420px, calc(100% - 32px)); }
+.fb-foot-link[hidden] { display: none !important; }
+.experiment-panel h3 { font: 600 16px var(--serif-stack); margin: 18px 0 8px; }
+.experiment-panel fieldset { min-width: 0; border: 1px solid var(--hairline); border-radius: 6px; padding: 10px; margin: 12px 0; }
+.experiment-panel legend { color: var(--text-secondary); padding: 0 4px; }
+.experiment-panel textarea { width: 100%; max-width: 100%; min-height: 82px; font: inherit; color: var(--text-main); background: var(--bg-parchment); border: 1px solid #afa395; border-radius: 6px; padding: 8px; resize: vertical; }
+.experiment-disclaimer { color: var(--vermilion); border-left: 3px solid currentColor; padding: 6px 10px; font-weight: 600; }
+#experiment-route-inputs label { display: grid; grid-template-columns: 1fr 64px; gap: 8px; align-items: center; margin: 6px 0; }
+#experiment-route-inputs input { width: 64px; }
+#experiment-formula { display: block; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; }
+.experiment-table-wrap { overflow: auto; max-width: 100%; margin: 12px 0; }
+.experiment-table { border-collapse: collapse; width: 100%; min-width: 620px; font-size: 12px; }
+.experiment-table th, .experiment-table td { text-align: left; vertical-align: top; border-bottom: 1px solid var(--hairline); padding: 8px; }
+.experiment-table td:first-child { min-width: 130px; }
+.experiment-table td:nth-child(5) { min-width: 170px; }
+#experiment-history { padding-left: 18px; }
+#experiment-history button { margin: 4px 0; }
+#experiment-status a { display: block; color: var(--vermilion); }
+.atlas-experiment-active #grp-corridors { display: none; }
+#workspace-body.has-atlas-experiment { grid-template-columns: minmax(0, 1fr); }
+.has-atlas-experiment #chronicle-pane, .has-atlas-experiment #map-key, .has-atlas-experiment #milestone-balloon,
+.has-atlas-experiment #gesture-guide, .has-atlas-experiment #act-toggle-pane { display: none !important; }
+@media (max-width: 900px) {
+  .experiment-panel { width: calc(100% - 16px); }
+  #act-experiments { min-width: 56px; }
+  #act-compare { min-width: 56px; }
+}

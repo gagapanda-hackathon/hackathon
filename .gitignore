@@ -1,0 +1,5 @@
+# The nested archive is an input reference, not the integrated application.
+/hackathon-main/
+.env
+.env.*
+!.env.example

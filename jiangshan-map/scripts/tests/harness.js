@@ -88,6 +88,7 @@ function createValidationContext({ fastMode = false } = {}) {
     }
   }
 
+  sandbox.window.ATLAS_DATASET_PROFILE = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/dataset-profile.json'), 'utf8'));
   const controllerBundles = CONTROLLER_SCRIPTS.map((relPath) => {
     const full = path.join(ROOT, relPath);
     assert(fs.existsSync(full), `Missing controller module: ${relPath}`);

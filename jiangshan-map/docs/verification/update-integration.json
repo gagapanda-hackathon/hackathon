@@ -1,0 +1,27 @@
+{
+  "inputs": [
+    {
+      "path": "hackathon-main\\.github\\workflows\\ci.yml",
+      "sha256": "231041a1af31c9e30d81ba5d501085d51c5788840939d0116dd69b2343f20c09"
+    },
+    {
+      "path": "hackathon-main\\jiangshan-map\\data\\atlas\\prefecture_baseline.json",
+      "sha256": "fff750e902166a3982613e1b9f09f7717f7f4ced79927e8f401debb96ee05a6d"
+    }
+  ],
+  "inputsUnchanged": true,
+  "referenceBaselineEntries": 221,
+  "unitIntegrationTestsPassed": 48,
+  "publicFiles": 522,
+  "artifactChecksumsVerified": true,
+  "serverAndCredentialsExcluded": true,
+  "layoutAudit": "PASS: desktop, tablet, mobile",
+  "fullRegressionPassed": false,
+  "unresolved": {
+    "priorDataGapSuites": 3,
+    "topicHistoryAssertions": 2
+  },
+  "remoteCiRun": false,
+  "deployed": false,
+  "realModelProviderTested": false
+}

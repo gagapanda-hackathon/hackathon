@@ -24,6 +24,17 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node scripts/check_distribution.cjs
+      - run: node --test scripts/tests/compare.test.cjs scripts/tests/experiments.test.cjs scripts/tests/tutor.test.cjs scripts/tests/integration.test.cjs scripts/tests/distribution.test.cjs
+      - run: node scripts/validate_atlas.js
+
   build:
     name: Stage Runtime Static Bundle
     runs-on: ubuntu-latest
@@ -38,38 +49,13 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '24'
 
       - name: Build static SEO topic pages
         run: node scripts/build_seo_topics.js --html-only
 
-      - name: Stage runtime static files
-        run: |
-          mkdir -p _site
-          rsync -a \
-            --exclude='.git/' \
-            --exclude='.github/' \
-            --exclude='_site/' \
-            --exclude='data/' \
-            --exclude='docs/' \
-            --exclude='scripts/' \
-            --exclude='skills/' \
-            --exclude='workers/' \
-            --exclude='geojson/demo.html' \
-            --exclude='assets/hero_demo_*.webp' \
-            --exclude='assets/preview_*.webp' \
-            --exclude='/*.md' \
-            --exclude='/Dockerfile' \
-            --exclude='/docker-compose.yml' \
-            --exclude='/.dockerignore' \
-            --exclude='/.gitignore' \
-            --exclude='/.gitattributes' \
-            --exclude='.DS_Store' \
-            ./ _site/
-          test -f _site/topics/index.html
-          test -f _site/topics/ming.html
-          du -sh _site
-          echo "Staged file count: $(find _site -type f | wc -l)"
+      - name: Stage public runtime files
+        run: node scripts/stage_static.cjs --require-topics
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4
@@ -78,7 +64,7 @@ jobs:
 
   deploy:
     name: Deploy to GitHub Pages
-    needs: build
+    needs: [validate, build]
     runs-on: ubuntu-latest
     timeout-minutes: 25
     environment:

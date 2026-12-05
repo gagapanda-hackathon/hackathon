@@ -1,0 +1,34 @@
+{
+  "scenarios": {
+    "C": "PASS: retrieves Hexi/place/person records and source/missing cards before guiding",
+    "D": "PASS: recomputes and explains exact experiment values, formula and version",
+    "E": "PASS: absent/invalid AI gateway falls back; comparison and experiments remain usable"
+  },
+  "lazyLoaded": true,
+  "realModelProviderTested": false,
+  "providerAdapterWithMock": true,
+  "mobile": {
+    "left": 8,
+    "right": 367,
+    "top": 295.203125,
+    "bottom": 708,
+    "width": 375,
+    "body": 375,
+    "sendBottom": 697,
+    "sendTop": 653,
+    "experimentHidden": "hidden"
+  },
+  "latestRequestWins": true,
+  "minimalContext": true,
+  "noBrowserCredentials": true,
+  "guardedMapActions": true,
+  "uncaughtErrors": [],
+  "screenshots": [
+    "tutor-hexi-desktop.png",
+    "tutor-evidence-desktop.png",
+    "tutor-experiment-desktop.png",
+    "tutor-mobile.png",
+    "tutor-local-fallback.png",
+    "tutor-mock-model.png"
+  ]
+}

@@ -25,6 +25,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { createHash } = require('node:crypto');
 const { loadSources } = require('./build_atlas');
 const { makeGrid, rasterize } = require('./topology_raster');
 
@@ -153,6 +154,29 @@ function readBaseline(rootDir = ROOT) {
 }
 
 /** Compares a report with the baseline. Returns { worse: [...], better: [...] } message lists. */
+function omittedLayerStatus(report, rootDir = ROOT) {
+  const file = path.join(rootDir, 'data/dataset-profile.json');
+  if (!fs.existsSync(file)) return null;
+  const profile = JSON.parse(fs.readFileSync(file, 'utf8'));
+  if (profile.historicalPrefectures !== 'omitted') return null;
+  if (report.length) throw new Error('Dataset declares historical prefectures omitted, but source geometry exists.');
+  let referenceEntries = 0;
+  const reference = profile.referencePrefectureBaseline;
+  if (reference) {
+    if (reference.scope !== 'reference_only' || reference.path !== 'data/atlas/reference/prefecture_baseline.json') throw new Error('Invalid reference baseline scope or path.');
+    const bytes = fs.readFileSync(path.join(rootDir, reference.path));
+    if (createHash('sha256').update(bytes).digest('hex') !== reference.sha256) throw new Error('Reference baseline checksum mismatch.');
+    const baseline = JSON.parse(bytes);
+    if (!baseline || typeof baseline !== 'object' || Array.isArray(baseline)) throw new Error('Invalid reference baseline.');
+    for (const [key, counts] of Object.entries(baseline)) {
+      if (!/^s_[a-z0-9_]+$/.test(key) || !counts || Object.keys(counts).sort().join(',') !== 'outside,overlap' ||
+        !['overlap', 'outside'].every(metric => Number.isSafeInteger(counts[metric]) && counts[metric] >= 0)) throw new Error('Invalid reference baseline counts.');
+    }
+    referenceEntries = Object.keys(baseline).length;
+  }
+  return { status: 'NOT_AVAILABLE', geometrySnapshots: 0, referenceEntries };
+}
+
 function compareWithBaseline(report, baseline) {
   const worse = [];
   const better = [];
@@ -182,6 +206,15 @@ function main(argv) {
     return 0;
   }
   const report = auditPrefectures();
+  const unavailable = omittedLayerStatus(report);
+  if (unavailable) {
+    if (args.includes('--update') || args.includes('--details')) {
+      console.error('Historical prefecture geometry is omitted; cannot update or inspect the geometry baseline. Reference counts remain unchanged.');
+      return 1;
+    }
+    console.log(`NOT_AVAILABLE: historical prefecture geometry is omitted (0 layers; ${unavailable.referenceEntries} reference entries). Geometry quality is unverified.`);
+    return 0;
+  }
   const affected = report.filter((e) => e.overlap || e.outside);
   const totals = affected.reduce((t, e) => ({ overlap: t.overlap + e.overlap, outside: t.outside + e.outside }), { overlap: 0, outside: 0 });
   const summary = `${affected.length}/${report.length} snapshots, overlap=${totals.overlap} outside=${totals.outside} (0.05° cells)`;
@@ -233,4 +266,4 @@ function main(argv) {
 
 if (require.main === module) process.exit(main(process.argv));
 
-module.exports = { auditPrefectures, compareWithBaseline, readBaseline };
+module.exports = { auditPrefectures, compareWithBaseline, readBaseline, omittedLayerStatus };

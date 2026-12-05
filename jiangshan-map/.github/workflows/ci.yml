@@ -17,7 +17,15 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '24'
+
+      - name: Test 2.0 shared features and distribution boundaries
+        run: node --test scripts/tests/compare.test.cjs scripts/tests/experiments.test.cjs scripts/tests/tutor.test.cjs scripts/tests/integration.test.cjs scripts/tests/distribution.test.cjs
+
+      - name: Verify public distribution and resource hashes
+        run: |
+          node scripts/check_distribution.cjs
+          node scripts/sync_version.js --check
 
       - name: Verify generated event pinyin and search regressions
         run: |

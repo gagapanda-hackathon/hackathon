@@ -1,4 +1,10 @@
 __pycache__/
+/_site/
+/_site-*/
+/_academic/
+.env
+.env.*
+!.env.example
 *.py[cod]
 _snap_skill_tmp_*.html
 .DS_Store

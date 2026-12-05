@@ -1,5 +1,8 @@
 .git
 .github
+_site
+_site-*
+_academic
 .worktrees
 docs
 issues
@@ -8,10 +11,14 @@ workers
 data/*
 !data/topics
 !data/sources
+!data/experiments
+!data/compare
+!data/dataset-profile.json
 scripts/*
 !scripts/build_seo_topics.js
 !scripts/sync_version.js
 !scripts/topics
+!scripts/check_distribution.cjs
 geojson/demo.html
 assets/hero_demo_*.webp
 assets/preview_*.webp
@@ -22,3 +29,7 @@ Dockerfile
 docker-compose.yml
 .dockerignore
 .DS_Store
+.env
+.env.*
+**/.env
+**/.env.*

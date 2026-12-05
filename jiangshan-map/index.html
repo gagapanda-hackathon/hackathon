@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+  <script id="atlas-distribution-profile">window.ATLAS_DATASET_PROFILE = {"distribution":"public","modernProvinces":"provided","historicalPrefectures":"omitted"};</script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <script id="atlas-wrapper-guard">
@@ -401,13 +402,19 @@
     })();
   </script>
   <title>江山时序 · 中国历史地图时间轴（战国至现代历代疆域、州郡政区与古今地名沿革）</title>
-  <link rel="stylesheet" href="css/style.css?v=c574895c" />
+  <link rel="stylesheet" href="css/style.css?v=834b71c9" />
+  <link rel="stylesheet" href="css/compare.css?v=13632ebf" />
+  <link rel="stylesheet" href="css/experiments.css?v=e1562478" />
+  <link rel="stylesheet" href="css/tutor.css?v=f437b1bf" />
   <script defer src="js/china_geo_data.js?v=9a794924"></script>
-  <script defer src="js/atlas_boot.js?v=20240b85"></script>
+  <script defer src="js/atlas_boot.js?v=cdf81bc4"></script>
   <script defer src="js/map_data.js?v=1cc5b429"></script>
   <script defer src="js/lore_core.js?v=886dbc8e"></script>
-  <script defer id="atlas-app-script" src="js/app.js?v=7125dd1b" data-v-snapshots="28cc6587" data-v-i18n="2d7974b8" data-v-lore="17678adf" data-v-pinyin="60b33524" data-v-hant="3afdab47" data-v-quiz="619ebc60" data-v-quiz-poster="9aee99b3" data-v-narrator="d9f546a1" data-v-sources="56840545" data-v-person="c566b817" data-v-genealogy="0b8a8eb4" data-v-api="8ce4ce81" data-v-feedback="8e5d2728" data-v-annotate="824b4fd0"></script>
+  <script defer id="atlas-app-script" src="js/app.js?v=7125dd1b" data-v-tutor-domain="1a03f36a" data-v-tutor-core="c61ada2b" data-v-tutor="9c3faa56" data-v-snapshots="c13eb7d5" data-v-i18n="2d7974b8" data-v-lore="17678adf" data-v-pinyin="60b33524" data-v-hant="3afdab47" data-v-quiz="619ebc60" data-v-quiz-poster="9aee99b3" data-v-narrator="d9f546a1" data-v-sources="56840545" data-v-person="c566b817" data-v-genealogy="0b8a8eb4" data-v-api="8ce4ce81" data-v-feedback="47a81264" data-v-annotate="824b4fd0"></script>
   <script defer src="js/atlas_search.js?v=6f94f944"></script>
+  <script defer src="js/atlas_compare.js?v=7d20a31b"></script>
+  <script defer src="js/atlas_experiments.js?v=efb8baeb"></script>
+  <script defer src="js/atlas_tutor_boot.js?v=c3841642"></script>
   <meta name="description" id="meta-description" content="交互式中国历史地图时间轴（公元前403年战国三家分晋至现代）：浏览18个朝代200+多阶段历史疆域、州郡道省政区、黄河改道水系、历代古城古今地名对照（点地溯源）、天下名关与青史人物行迹，支持现代省界对照、古地名挑战与简繁中英三语。" />
   <meta name="keywords" content="江山时序,江山时序历史地图,中国历史地图,历史地图时间轴,历代疆域变迁,中国历代地图,古今地名对照,政区沿革查询,点地溯源,古诗词路线地图,战国七雄地图,秦朝郡县地图,西汉地图,西域都护府,三国地图,东晋十六国地图,南北朝地图,唐朝地图,五代十国地图,燕云十六州,北宋地图,南宋地图,大理国地图,元朝行省地图,明朝地图,清朝地图,名关雄隘,函谷关,潼关,剑门关,雁门关,玉门关,山海关,张骞出使西域路线,诸葛亮北伐路线,玄奘西行路线,李白壮游路线,杜甫闻官军收河南河北路线,苏轼贬谪路线,文天祥过零丁洋路线,王阳明行迹,长平之战地图,赤壁之战地图,淝水之战地图,Historical Atlas of China,Chinese History Map Timeline,Jiangshan Atlas" />
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
@@ -799,6 +806,9 @@
         </h1>
       </div>
       <div class="control-strip" role="toolbar" aria-label="地图图层与交互模式">
+        <button id="act-compare" class="action-btn subtle" type="button" aria-expanded="false" aria-controls="compare-panel">时空对比</button>
+        <button id="act-experiments" class="action-btn subtle" type="button" aria-expanded="false" aria-controls="experiment-panel">实验室</button>
+        <button id="act-tutor" class="action-btn subtle" type="button" aria-expanded="false" aria-controls="tutor-panel">AI 导师</button>
         <button id="act-challenge" class="action-btn subtle challenge-trigger-btn" type="button" aria-pressed="false" title="舆图小试 · 古地名定位挑战">
           <svg class="btn-svg" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
             <circle cx="8" cy="8" r="5.2" fill="none" stroke="currentColor" stroke-width="1.35"/>
@@ -989,6 +999,92 @@
             })(document.getElementById('terrain-relief-img'));
           </script>
         </div>
+
+        <div id="compare-map-labels" hidden></div>
+        <div id="compare-divider" role="slider" tabindex="0" aria-label="A/B 分割位置" aria-valuemin="10" aria-valuemax="90" aria-valuenow="50" aria-orientation="horizontal" hidden><span aria-hidden="true">↔</span></div>
+        <section id="compare-panel" class="compare-panel" aria-labelledby="compare-heading" hidden>
+          <div class="compare-heading"><h2 id="compare-heading">时空对比</h2><button id="compare-close" type="button" aria-label="关闭对比">×</button></div>
+          <p class="compare-note">示意性历史边界，并非测绘成果。</p>
+          <form id="compare-form">
+            <div class="compare-years">
+              <label><span id="compare-period-a">年份 A</span><input id="compare-year-a" type="number" step="1" required aria-describedby="compare-year-hint" /></label>
+              <label><span id="compare-period-b">年份 B</span><input id="compare-year-b" type="number" step="1" required aria-describedby="compare-year-hint" /></label>
+            </div>
+            <p id="compare-year-hint" class="compare-note">公元前用负数，例如 -221；无公元 0 年。</p>
+            <button type="submit" class="compare-primary">加载对比</button>
+          </form>
+          <p id="compare-status" class="compare-status" role="status" aria-live="polite"></p>
+          <label class="compare-control">显示方式<select id="compare-mode"><option value="split">左右分屏</option><option value="swipe" selected>滑杆对比</option><option value="overlay">透明叠加</option></select></label>
+          <div id="compare-swipe-controls">
+            <label class="compare-control">分割位置 <output id="compare-ratio-value">50%</output><input id="compare-ratio" type="range" min="0.1" max="0.9" step="0.01" value="0.5" /></label>
+            <p class="compare-note">可拖动分割线，或使用方向键与此滑块调整。</p>
+          </div>
+          <div id="compare-overlay-controls" hidden>
+            <label class="compare-control">A 透明度<input id="compare-opacity-a" type="range" min="0" max="1" step="0.05" value="0.55" /></label>
+            <label class="compare-control">B 透明度<input id="compare-opacity-b" type="range" min="0" max="1" step="0.05" value="0.85" /></label>
+          </div>
+          <details><summary>图层与数据范围</summary>
+            <div class="compare-layers">
+              <label><input id="compare-layer-polities" type="checkbox" checked />政权轮廓</label>
+              <label><input id="compare-layer-regions" type="checkbox" checked />一级政区</label>
+              <label><input id="compare-layer-modernProvinces" type="checkbox" />现代省界参照</label>
+              <label><input id="compare-layer-hydro" type="checkbox" checked />河流 / 湖泊</label>
+              <label><input id="compare-layer-corridors" type="checkbox" checked />路线</label>
+              <label><input id="compare-layer-settlements" type="checkbox" />城市</label>
+              <label><input id="compare-layer-milestones" type="checkbox" />当年事件</label>
+              <label><input id="compare-layer-prefectures" type="checkbox" disabled />郡州府（未提供）</label>
+            </div>
+            <p class="compare-note">现代省界仅作位置参照，不代表古代疆界。CHGIS/Hartwell 郡州府源数据未提供；不据此推断历史上没有行政区划。</p>
+          </details>
+          <details><summary>变化摘要（可视提示）</summary><p class="compare-note">无人工审核谱系时，跨时期实体关系标为待考。</p><ul id="compare-summary"></ul></details>
+          <div class="compare-actions">
+            <button id="compare-reset" type="button">复位镜头</button>
+            <button id="compare-share" type="button" disabled>分享链接</button>
+            <button id="compare-export" type="button" disabled>导出说明 JSON</button>
+            <button id="compare-png" type="button" disabled>导出 PNG</button>
+            <button id="compare-jump" type="button" hidden>在普通地图查看此年份</button>
+          </div>
+          <label class="compare-link-label">分享链接<input id="compare-link" type="url" readonly hidden aria-label="可复制的对比链接" /></label>
+        </section>
+
+        <section id="experiment-panel" class="compare-panel experiment-panel" aria-labelledby="experiment-heading" hidden>
+          <div class="compare-heading"><h2 id="experiment-heading">时空实验室</h2><button id="experiment-close" type="button" aria-label="关闭实验室">×</button></div>
+          <p class="experiment-disclaimer">模型模拟，不代表历史事实</p>
+          <h3>丝绸之路路线选择</h3><p id="experiment-question"></p>
+          <p id="experiment-status" class="compare-status" role="status" tabindex="-1" aria-live="polite"></p>
+          <form id="experiment-form" novalidate>
+            <label class="compare-control" for="experiment-year">实验年份（-121 至 1400，无 0 年）<input id="experiment-year" type="number" min="-121" max="1400" step="1" value="741" required /></label>
+            <fieldset><legend>变量权重</legend><p class="compare-note">三项权重之和须为 1。拖动只修改参数，点击“运行实验”后才计算。</p><div id="experiment-weights"></div></fieldset>
+            <details><summary>逐路线设置地形 / 安全假设</summary><p class="compare-note">默认值 3 均为教学假设。相同假设下改变权重通常不会反转排序，可尝试调整各路线的风险差异。</p><div id="experiment-route-inputs"></div></details>
+            <button id="experiment-run" class="compare-primary" type="submit" disabled>运行实验</button>
+          </form>
+          <div id="experiment-results" hidden>
+            <h3>本次情景结果</h3><p id="experiment-version" class="compare-note"></p>
+            <p class="compare-note">长度：基于现有路线折线的估算长度。成本越低仅表示当前假设下指数较低。不同路线起终点不同。</p>
+            <div class="experiment-table-wrap" tabindex="0" role="region" aria-label="路线成本与变量贡献，可横向滚动"><table class="experiment-table"><thead><tr><th>路线</th><th>排名 / 状态</th><th>成本</th><th>长度 km</th><th>变量贡献</th><th>相对基准</th></tr></thead><tbody id="experiment-ranking"></tbody></table></div>
+            <div class="compare-actions"><button id="experiment-set-baseline" type="button">设为基准</button><button id="experiment-compare-map" type="button">在地图对比此年份</button><button id="experiment-json" type="button">导出 JSON</button><button id="experiment-report" type="button">可打印 HTML 报告</button></div>
+            <label class="compare-control" for="experiment-reflection">你的结论：变量、证据与模型局限<textarea id="experiment-reflection" rows="3" maxlength="2000" placeholder="哪项变量贡献改变了排序？哪些结论还需要史料查证？"></textarea></label>
+            <button id="experiment-save-reflection" type="button">保存本地反思</button>
+          </div>
+          <details><summary>公式、假设与证据</summary><code id="experiment-formula"></code><ul id="experiment-assumptions"></ul><p id="experiment-evidence" class="compare-note"></p></details>
+          <details><summary>本机运行记录（最近 20 次）</summary><p class="compare-note">只保存于此浏览器，不上传；不需要账号。</p><ul id="experiment-history"></ul><button id="experiment-clear" type="button">清空本机实验记录</button></details>
+          <p class="compare-note">黄河水患实验：数据准备中。缺少分时期河道、水文、堤防与洪泛区资料，暂不可运行。</p>
+        </section>
+
+        <section id="tutor-panel" class="compare-panel tutor-panel" aria-labelledby="tutor-heading" hidden>
+          <div class="compare-heading"><h2 id="tutor-heading">AI 探究导师</h2><button id="tutor-close" type="button" aria-label="关闭导师">×</button></div>
+          <p class="compare-note">先观察，再查证。出处缺失会明确提示；模型不修改事实、引用或实验数字。</p>
+          <details><summary id="tutor-context-heading">本次地图上下文</summary><div class="tutor-context">
+            <label for="tutor-year">年份<input id="tutor-year" type="number" step="1" value="741" /></label>
+            <label for="tutor-place">地点（可选）<input id="tutor-place" type="text" maxlength="80" placeholder="如：长安" /></label>
+          </div></details>
+          <div class="tutor-shortcuts"><button id="tutor-hint" type="button">给我提示</button><button id="tutor-evidence" type="button">查看证据</button><button id="tutor-explain" type="button">解释实验</button><button id="tutor-locate" type="button">定位到地图</button></div>
+          <p id="tutor-status" role="status" tabindex="-1" aria-live="polite"></p>
+          <div id="tutor-log" role="log" aria-live="polite" aria-relevant="additions" aria-label="本次导师对话"></div>
+          <form id="tutor-form"><label for="tutor-message">你的问题</label><textarea id="tutor-message" rows="2" maxlength="2000" required placeholder="为什么河西走廊重要？或解释刚才的实验排序。"></textarea>
+            <div class="tutor-form-actions"><button id="tutor-send" type="submit">发送</button><button id="tutor-clear" type="button">清除本次会话</button></div>
+          </form>
+        </section>
 
         <div id="map-search-box" role="search" aria-label="快速检索历史人物、古今地名、州府、帝王年号与舆图寻址挑战">
           <div class="search-input-wrap">

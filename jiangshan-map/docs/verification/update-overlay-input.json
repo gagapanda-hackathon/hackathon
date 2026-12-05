@@ -1,0 +1,126 @@
+{
+  "changedPublicFiles": [
+    {
+      "path": "UPSTREAM.md",
+      "beforeIntegrationSha256": "0295d9943ed4b0376795950d72c730ac0239b30a62ec311b3c262f127011fcab",
+      "lastVerifiedSha256": "c9960d973b25062b41e79d802e41ce9fbe99fd54dac32f647ba5eac9107e5de1"
+    },
+    {
+      "path": "css/style.css",
+      "beforeIntegrationSha256": "c574895c04d63e83843ce0409972060418c817c9b00e053f2fd3a4554272e296",
+      "lastVerifiedSha256": "834b71c9bf8c36159f8dd36010c9579a0d470d6c22257f617aa8300daab22748"
+    },
+    {
+      "path": "index.html",
+      "beforeIntegrationSha256": "020b7df34b25f5330fb6fcfee07b64baf0929d7a8ac31bd553e5132000e560c9",
+      "lastVerifiedSha256": "e95abe60c205281d7587d9082b9ec1e0639aaa340069769a8901b70059c18996"
+    },
+    {
+      "path": "js/atlas_boot.js",
+      "beforeIntegrationSha256": "20240b852797bcf8c2dad618bce65bace68420c2d8641a357be7d6b88fd4f2d3",
+      "lastVerifiedSha256": "cdf81bc438a3dbc65dcdbc30012a4207be8fc57c57aa96a49563a3294c9cf7c2"
+    },
+    {
+      "path": "js/atlas_feedback.js",
+      "beforeIntegrationSha256": "8e5d2728f7dc0f999255024fc3e55a31d4817f50e360f0e9a01d39d59e4316ed",
+      "lastVerifiedSha256": "47a81264469a4267e9394e46cd0fef65eaaa04ba667fac0b53c5d0ddd4423a54"
+    },
+    {
+      "path": "js/atlas_snapshots.js",
+      "beforeIntegrationSha256": "28cc65875bcd055dde708e9563d54db93af6bf4b81a1a81959b1405fd0fd39a3",
+      "lastVerifiedSha256": "c13eb7d56f37b5eaf2b7a788eced7b36f4c3e4fd58e97ac00ea5ca74753d782a"
+    },
+    {
+      "path": "js/snapshots/beisong.js",
+      "beforeIntegrationSha256": "5a9036787a01b95df5ea217efca581b12387b704b10ffe4b84ddc2bed00c93a3",
+      "lastVerifiedSha256": "faf17faf1afd796ebb1d1984170f926ffb145ff952ae07cde439663aa928efcd"
+    },
+    {
+      "path": "js/snapshots/donghan.js",
+      "beforeIntegrationSha256": "20a135b6424f74cf519ced774eae695c6a235f74e92e1fd20e5dfd1fa0d3926b",
+      "lastVerifiedSha256": "20bae8d00c657af3ba7cb08184f21d3ed4c473a2c8a6a1c3831c4bebac6ff6da"
+    },
+    {
+      "path": "js/snapshots/dongjin.js",
+      "beforeIntegrationSha256": "7c8ef7eee46db34de4640b74093d5617c23626b80b05f63ab496b778334431a4",
+      "lastVerifiedSha256": "1ba56ac30bd116271e61f68011f904220541c15d43b1a27e77ed6e46366787f8"
+    },
+    {
+      "path": "js/snapshots/ming.js",
+      "beforeIntegrationSha256": "48d7d391e242a53715c568f31a527afba0e322559cd806f6e4379b0f75f5c078",
+      "lastVerifiedSha256": "91b0eba8cd962578e8d078a65eb4d30b2eb34ed31cdff56f111705dff770933e"
+    },
+    {
+      "path": "js/snapshots/nanbei.js",
+      "beforeIntegrationSha256": "924c2f2c42902c3053e6256455d07be1b7d4db73eae6574bfcc08c3435cdacac",
+      "lastVerifiedSha256": "25db384c2861e0d2e41be85b94b2b7098200ec425cdbdac5ba943274515dae0c"
+    },
+    {
+      "path": "js/snapshots/nansong.js",
+      "beforeIntegrationSha256": "b79ba36b0e8d6dd9e1a1eb93ae34163b58b42b21ae499c2236fe9edb62d067b0",
+      "lastVerifiedSha256": "a4f6d703b8bf2764537afec4f0eade1e9e33541cf7c4af6393966c0c304c5395"
+    },
+    {
+      "path": "js/snapshots/qin.js",
+      "beforeIntegrationSha256": "801b4aa36185af8730e6aff387db2587fbcaf0f59e2fb9a21508fa9cc656cfa2",
+      "lastVerifiedSha256": "6f38ecbcba852ec4d579092411a0a8573a88849d3f186a6575d0e8207488645f"
+    },
+    {
+      "path": "js/snapshots/qing.js",
+      "beforeIntegrationSha256": "53a85fe942025d7bdfe0228d08cd1d4724f6323cb126a65f4d39d9ce7280c4db",
+      "lastVerifiedSha256": "3e9f34e055092cbb1139e013ba45743635ea2c818da10476e99c52ba15649c48"
+    },
+    {
+      "path": "js/snapshots/roc.js",
+      "beforeIntegrationSha256": "787fe68b6aec923eb9b38c7592ea04be64320b7b3ee73aa4ad141837f03745a9",
+      "lastVerifiedSha256": "54a31dee6c27e1cb976de2a99e9f5c5b41b12e88db602105175b24a03c042557"
+    },
+    {
+      "path": "js/snapshots/sanguo.js",
+      "beforeIntegrationSha256": "cc5bea308083d27b48e95cefd896aa7ada5fc58e2fe29340848786d3ff0bd173",
+      "lastVerifiedSha256": "e3ef1398f9f1c71a88054bfe87358a9f1f8239b609935070d01c02d07d47c26d"
+    },
+    {
+      "path": "js/snapshots/sui.js",
+      "beforeIntegrationSha256": "6a8eb28ea5fcaca9d3eecba6c1601338490eb352749f17978133f05fcd3ad86f",
+      "lastVerifiedSha256": "d1c0775aeecfe086ee0a9d507ac6733c94c528c7885aa49f14a8345bc1bfde37"
+    },
+    {
+      "path": "js/snapshots/tang.js",
+      "beforeIntegrationSha256": "5a3697c03814c2e2dfdae56a1f267f84bbfb9af2c4ace6b0a28eb5a62fb8bd92",
+      "lastVerifiedSha256": "dd36fa9c2e28f0cee5479cf985a4f720b11a17f2df6058f1ae2ca0ae604c1352"
+    },
+    {
+      "path": "js/snapshots/wudai.js",
+      "beforeIntegrationSha256": "128a4a68a9eb2e4fb72f69e99059a82c2433ba586bdaaf875ddaba577b36fca0",
+      "lastVerifiedSha256": "ffd4098a5c5881bd84596a3f942f067244b4cbd588d90d64478d342c1e5af1ce"
+    },
+    {
+      "path": "js/snapshots/xihan.js",
+      "beforeIntegrationSha256": "e06270fb8cab22a938008fd44643095aafa081232c5d10bb0b598874d03eed0d",
+      "lastVerifiedSha256": "ef40fca0f53751f2d6716cbd53b2f7c3234fad44881f41e8f046dd2f95c3734c"
+    },
+    {
+      "path": "js/snapshots/xijin.js",
+      "beforeIntegrationSha256": "2880f284c96752d827fd8d6b565a13189b33fc4a8b92d6f6a29b64b99384a922",
+      "lastVerifiedSha256": "5065ed610a0dad57c23467984575c798a75346cbfe13e1f434ad29194c000fde"
+    },
+    {
+      "path": "js/snapshots/yuan.js",
+      "beforeIntegrationSha256": "0f3ec59f7bd3e1b0453973a368837f82546c60108415b273ea345909802a2833",
+      "lastVerifiedSha256": "a1341f6373604b6b81c9859098fe8c174219d380fd489f69bad194e0fafde971"
+    },
+    {
+      "path": "js/snapshots/zhanguo.js",
+      "beforeIntegrationSha256": "c94d2217c72068f3e56f5d77319e63d622d5b50a8788ddb025d01236eca8d297",
+      "lastVerifiedSha256": "ddffbc9bf3e3e1894768eb852a464bbac52bb720d26845f20a0187c211949020"
+    },
+    {
+      "path": "llms.txt",
+      "beforeIntegrationSha256": "2d162fe042af11a1e8b1dcfce8e7dc96866382e9c5ad2efeeee4633866b3ddf0",
+      "lastVerifiedSha256": "85fbbec4603236a6c214a217bf1ea0a80e433676aafa79c7371a9311c39f2db1"
+    }
+  ],
+  "sourceGeometryFeatures": 3702,
+  "prefectureReferences": 15084
+}

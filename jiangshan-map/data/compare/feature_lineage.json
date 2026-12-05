@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "source": "UPSTREAM.md; existing snapshot metadata only",
+  "license": "GPL-3.0",
+  "processedBy": "jiangshan-2-build",
+  "maintainer": "项目维护者（谱系关系待人工审核）",
+  "notes": "尚无人工审定的跨时期谱系；不因同名自动认定为同一实体。",
+  "entities": []
+}

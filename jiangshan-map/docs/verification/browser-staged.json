@@ -1,0 +1,10 @@
+{
+  "publicFiles": 523,
+  "subpath": "/hackathon/",
+  "comparison": "PASS",
+  "experiments": "PASS",
+  "tutorRulesAndEvidence": "PASS",
+  "serverAndCredentialsExcluded": true,
+  "uncaughtErrors": [],
+  "realProviderTested": false
+}

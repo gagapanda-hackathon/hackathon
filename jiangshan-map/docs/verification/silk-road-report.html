@@ -1,0 +1,170 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>丝路实验报告</title><style>body{max-width:850px;margin:40px auto;padding:20px;font:16px/1.7 sans-serif;color:#2b2622}table{border-collapse:collapse;width:100%}td,th{padding:8px;border:1px solid #bbb}pre{white-space:pre-wrap;overflow-wrap:anywhere}</style><h1>丝绸之路路线选择模拟</h1><p>模型模拟，不代表历史事实</p><p>年份 741 · weighted_route_cost_v1 / 1.0.0 · 数据 corridors-fnv1a-dc962ab1</p><p>Dn=D/max(D of applicable candidates); Tn=(T-1)/4; Rn=(R-1)/4; cost=100*(wd*Dn+wt*Tn+wr*Rn)</p><table><tr><th>路线</th><th>适用状态</th><th>排序</th><th>成本指数</th></tr><tr><td>丝绸之路·河西道</td><td>适用</td><td>2</td><td>50.00</td></tr><tr><td>丝绸之路·天山南路</td><td>适用</td><td>1</td><td>0.00</td></tr><tr><td>丝绸之路·昆仑北路</td><td>适用</td><td>3</td><td>100.00</td></tr></table><h2>教学假设与限制</h2><ul><li>模型模拟，不代表历史事实。</li><li>距离为基于现有路线折线的估算长度，不是真实历史道路里程。</li><li>地形难度和安全风险由学习者设定；默认值 3 仅作教学演示，不是历史测量。</li><li>三条廊道的起终点不同，部分为串联路段，并非同一出发地到同一目的地的替代路线；排序只比较示意路段的情景指数。</li><li>权重之和须为 1；若各路线采用相同地形/风险假设，仅改变权重通常不会改变排序。</li><li>路线按 CORRIDOR_DATA.span 筛选；未覆盖所选年份的路线不参与归一化或排序。</li></ul><h2>证据状态</h2><p>js/map_data.js CORRIDOR_DATA; 开发文档第 5 章 · 当前资料未提供可核验出处；路线项目记录不等同于原始史料。</p><h2>学习者反思</h2><p>提高安全风险权重后，天山南路在此假设下成本较低。路线起终点不同，排序不能等同真实历史决策。</p><h2>可复现参数与完整输出</h2><pre>{
+  &quot;experimentId&quot;: &quot;silk_road_route_v1&quot;,
+  &quot;model&quot;: &quot;weighted_route_cost_v1&quot;,
+  &quot;modelVersion&quot;: &quot;1.0.0&quot;,
+  &quot;dataVersion&quot;: &quot;corridors-fnv1a-dc962ab1&quot;,
+  &quot;selectedYear&quot;: 741,
+  &quot;inputs&quot;: {
+    &quot;distanceWeight&quot;: 0,
+    &quot;terrainWeight&quot;: 0,
+    &quot;riskWeight&quot;: 1,
+    &quot;terrainDifficulty&quot;: 3,
+    &quot;securityRisk&quot;: 3,
+    &quot;routeParameters&quot;: {
+      &quot;silk_hexi&quot;: {
+        &quot;terrainDifficulty&quot;: 3,
+        &quot;securityRisk&quot;: 3
+      },
+      &quot;silk_north&quot;: {
+        &quot;terrainDifficulty&quot;: 3,
+        &quot;securityRisk&quot;: 1
+      },
+      &quot;silk_south&quot;: {
+        &quot;terrainDifficulty&quot;: 3,
+        &quot;securityRisk&quot;: 5
+      }
+    }
+  },
+  &quot;outputs&quot;: [
+    {
+      &quot;routeId&quot;: &quot;silk_hexi&quot;,
+      &quot;title&quot;: &quot;丝绸之路·河西道&quot;,
+      &quot;applicable&quot;: true,
+      &quot;span&quot;: [
+        -121,
+        1400
+      ],
+      &quot;status&quot;: &quot;适用&quot;,
+      &quot;distanceKm&quot;: 1605.7800412690763,
+      &quot;cost&quot;: 50,
+      &quot;rank&quot;: 2,
+      &quot;contributions&quot;: {
+        &quot;distance&quot;: 0,
+        &quot;terrain&quot;: 0,
+        &quot;risk&quot;: 50
+      }
+    },
+    {
+      &quot;routeId&quot;: &quot;silk_north&quot;,
+      &quot;title&quot;: &quot;丝绸之路·天山南路&quot;,
+      &quot;applicable&quot;: true,
+      &quot;span&quot;: [
+        -60,
+        1400
+      ],
+      &quot;status&quot;: &quot;适用&quot;,
+      &quot;distanceKm&quot;: 2627.5102891511197,
+      &quot;cost&quot;: 0,
+      &quot;rank&quot;: 1,
+      &quot;contributions&quot;: {
+        &quot;distance&quot;: 0,
+        &quot;terrain&quot;: 0,
+        &quot;risk&quot;: 0
+      }
+    },
+    {
+      &quot;routeId&quot;: &quot;silk_south&quot;,
+      &quot;title&quot;: &quot;丝绸之路·昆仑北路&quot;,
+      &quot;applicable&quot;: true,
+      &quot;span&quot;: [
+        -100,
+        1000
+      ],
+      &quot;status&quot;: &quot;适用&quot;,
+      &quot;distanceKm&quot;: 1759.471438865253,
+      &quot;cost&quot;: 100,
+      &quot;rank&quot;: 3,
+      &quot;contributions&quot;: {
+        &quot;distance&quot;: 0,
+        &quot;terrain&quot;: 0,
+        &quot;risk&quot;: 100
+      }
+    }
+  ],
+  &quot;formula&quot;: &quot;Dn=D/max(D of applicable candidates); Tn=(T-1)/4; Rn=(R-1)/4; cost=100*(wd*Dn+wt*Tn+wr*Rn)&quot;,
+  &quot;assumptions&quot;: [
+    &quot;模型模拟，不代表历史事实。&quot;,
+    &quot;距离为基于现有路线折线的估算长度，不是真实历史道路里程。&quot;,
+    &quot;地形难度和安全风险由学习者设定；默认值 3 仅作教学演示，不是历史测量。&quot;,
+    &quot;三条廊道的起终点不同，部分为串联路段，并非同一出发地到同一目的地的替代路线；排序只比较示意路段的情景指数。&quot;,
+    &quot;权重之和须为 1；若各路线采用相同地形/风险假设，仅改变权重通常不会改变排序。&quot;,
+    &quot;路线按 CORRIDOR_DATA.span 筛选；未覆盖所选年份的路线不参与归一化或排序。&quot;
+  ],
+  &quot;evidenceRefs&quot;: [
+    &quot;corridor:silk_hexi&quot;,
+    &quot;corridor:silk_north&quot;,
+    &quot;corridor:silk_south&quot;
+  ],
+  &quot;evidence&quot;: {
+    &quot;source&quot;: &quot;js/map_data.js CORRIDOR_DATA; 开发文档第 5 章&quot;,
+    &quot;license&quot;: &quot;GPL-3.0（复用项目路线；不包含 CHGIS/Hartwell 边界）&quot;,
+    &quot;processing&quot;: &quot;只读现有坐标；Haversine 分段累加与加权成本；不新增历史路线或史料引用。&quot;,
+    &quot;maintainer&quot;: &quot;项目维护者&quot;,
+    &quot;sourceStatus&quot;: &quot;project_record&quot;,
+    &quot;evidenceNote&quot;: &quot;当前资料未提供可核验出处；路线项目记录不等同于原始史料。&quot;
+  },
+  &quot;disclaimer&quot;: &quot;模型模拟，不代表历史事实&quot;,
+  &quot;distanceNote&quot;: &quot;基于现有路线折线的估算长度&quot;,
+  &quot;baselineDelta&quot;: [
+    {
+      &quot;routeId&quot;: &quot;silk_hexi&quot;,
+      &quot;costDelta&quot;: -5.5570647601129295,
+      &quot;rankDelta&quot;: 1,
+      &quot;contributions&quot;: {
+        &quot;distance&quot;: -30.55706476011293,
+        &quot;terrain&quot;: -12.5,
+        &quot;risk&quot;: 37.5
+      }
+    },
+    {
+      &quot;routeId&quot;: &quot;silk_north&quot;,
+      &quot;costDelta&quot;: -75,
+      &quot;rankDelta&quot;: -2,
+      &quot;contributions&quot;: {
+        &quot;distance&quot;: -50,
+        &quot;terrain&quot;: -12.5,
+        &quot;risk&quot;: -12.5
+      }
+    },
+    {
+      &quot;routeId&quot;: &quot;silk_south&quot;,
+      &quot;costDelta&quot;: 41.5182769001888,
+      &quot;rankDelta&quot;: 1,
+      &quot;contributions&quot;: {
+        &quot;distance&quot;: -33.4817230998112,
+        &quot;terrain&quot;: -12.5,
+        &quot;risk&quot;: 87.5
+      }
+    }
+  ],
+  &quot;baseline&quot;: {
+    &quot;experimentId&quot;: &quot;silk_road_route_v1&quot;,
+    &quot;modelVersion&quot;: &quot;1.0.0&quot;,
+    &quot;dataVersion&quot;: &quot;corridors-fnv1a-dc962ab1&quot;,
+    &quot;selectedYear&quot;: 741,
+    &quot;inputs&quot;: {
+      &quot;distanceWeight&quot;: 0.5,
+      &quot;terrainWeight&quot;: 0.25,
+      &quot;riskWeight&quot;: 0.25,
+      &quot;terrainDifficulty&quot;: 3,
+      &quot;securityRisk&quot;: 3,
+      &quot;routeParameters&quot;: {
+        &quot;silk_hexi&quot;: {
+          &quot;terrainDifficulty&quot;: 3,
+          &quot;securityRisk&quot;: 3
+        },
+        &quot;silk_north&quot;: {
+          &quot;terrainDifficulty&quot;: 3,
+          &quot;securityRisk&quot;: 3
+        },
+        &quot;silk_south&quot;: {
+          &quot;terrainDifficulty&quot;: 3,
+          &quot;securityRisk&quot;: 3
+        }
+      }
+    }
+  },
+  &quot;runId&quot;: &quot;fe59ee5d-675c-4d6b-9f61-eef774c23fc1&quot;,
+  &quot;createdAt&quot;: &quot;2026-12-05T14:48:51.114Z&quot;,
+  &quot;reflection&quot;: &quot;提高安全风险权重后，天山南路在此假设下成本较低。路线起终点不同，排序不能等同真实历史决策。&quot;
+}</pre></html>

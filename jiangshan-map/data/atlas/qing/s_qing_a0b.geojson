@@ -60,8 +60,7 @@
       "s_qing_a00/吉林~qing_g1",
       "s_qing_a00/黑龙江~qing_g1"
     ],
-    "regionRef": "s_qing_a",
-    "prefRef": "s_qing_a"
+    "regionRef": "s_qing_a"
   },
   "features": [
     {

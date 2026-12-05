@@ -1,0 +1,95 @@
+{
+  "node": "v24.22.3",
+  "platform": "win32",
+  "checks": [
+    {
+      "name": "build",
+      "command": "node scripts/build_atlas.js --check",
+      "exitCode": 0,
+      "status": "PASS",
+      "elapsedMs": 1026.7534,
+      "output": "✓ data/atlas/ is formatted and js/atlas_snapshots.js / js/atlas_boot.js are up to date\n"
+    },
+    {
+      "name": "sources",
+      "command": "node scripts/audit_sources.js --check",
+      "exitCode": 0,
+      "status": "PASS",
+      "elapsedMs": 127.57449999999994,
+      "output": "Source coverage\n  milestone     195 / 552    35.3%\n  event         377 / 894    42.2%\n  journey        72 / 105    68.6%\n  person        199 / 199   100.0%\n  total         843 / 1750   48.2%\n✓ Sources OK (843 records referenced, 907 grandfathered)\n"
+    },
+    {
+      "name": "hashes",
+      "command": "node scripts/sync_version.js --check",
+      "exitCode": 0,
+      "status": "PASS",
+      "elapsedMs": 109.72579999999994,
+      "output": "✓ Asset content hashes verified across 25 bundles in index.html & js/app.js\n"
+    },
+    {
+      "name": "feedback-worker",
+      "command": "node workers/feedback/test.js",
+      "exitCode": 0,
+      "status": "PASS",
+      "elapsedMs": 120.91549999999984,
+      "output": "✓ feedback Worker: public/private separation, moderation, pagination, rate limit, deletion, and notifications OK\n"
+    },
+    {
+      "name": "stats-worker",
+      "command": "node workers/stats/test.js",
+      "exitCode": 0,
+      "status": "PASS",
+      "elapsedMs": 124.82349999999997,
+      "output": "✓ stats Worker: accepts valid batches, rejects foreign origins and malformed input\n"
+    },
+    {
+      "name": "comparison-and-experiments",
+      "command": "node --test scripts/tests/compare.test.cjs scripts/tests/experiments.test.cjs",
+      "exitCode": 0,
+      "status": "PASS",
+      "elapsedMs": 691.9182000000001,
+      "output": "✔ year resolution reuses the controller across every supported year and phase boundary (2.1566ms)\n✔ state validates numeric limits, modes, missing prefectures and layer types (0.3119ms)\n✔ actual Qin/Han pair uses existing snapshots and preserves legacy API results (102.0619ms)\n✔ concurrent identical snapshot loads share one pending promise (0.4567ms)\n✔ latest request wins, including when old requests fail or comparison closes (0.5058ms)\n✔ a newer invalid selection invalidates an older pending comparison (0.2939ms)\n✔ missing data and legacy empty placeholders produce explicit errors, with retry (0.5744ms)\n✔ summary never infers continuity from an unreviewed same-name match (0.2361ms)\n✔ deep links round-trip all presentation state without losing existing place links (1.0853ms)\n✔ explicit dataset profile validates omitted geometry instead of manufacturing it (1.0396ms)\n✔ original MCP initialize/tools/list contracts still expose all three read-only tools (0.26ms)\n✔ all 224 snapshots load after modern province integration (1.7121ms)\n✔ actual stdio MCP process responds to initialize/list and the three original tools (291.7265ms)\nexperiment model average: 0.031 ms (100 runs)\n✔ Haversine has known equatorial, identical-point and antipodal distances (0.8758ms)\n✔ route length sums within segments and never invents links between disconnected parts (0.173ms)\n✔ validity spans are inclusive and exclude inapplicable candidates from normalization/ranking (0.9126ms)\n✔ all model numbers and years are validated without coercing strings, null or NaN (0.3215ms)\n✔ empty candidate sets and non-whitelisted experiments never produce simulated geometry (0.3098ms)\n✔ same model/data/input is reproducible and costs equal the sum of contributions (0.78ms)\n✔ changing route-specific risks changes ranking with an exact explanation in contributions (0.5735ms)\n✔ baseline comparisons require the same year, model and data version (0.703ms)\n✔ corrupt/oversized/unavailable local storage recovers; output is recalculated rather than trusted (0.5156ms)\n✔ standalone printable report escapes reflection and includes model, formula, inputs and provenance (0.4531ms)\n✔ MCP uses the exact shared model and rejects invalid input in a structured tool error (0.6654ms)\n✔ model calculation meets the 100ms teaching budget on this host (4.152ms)\nℹ tests 25\nℹ suites 0\nℹ pass 25\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 597.8452\n"
+    },
+    {
+      "name": "core",
+      "command": "node scripts/validate_atlas.js --fast --suite=core",
+      "exitCode": 0,
+      "status": "PASS",
+      "elapsedMs": 2311.0689999999995,
+      "output": "✓ Jiangshan Atlas suite [core] (fast) passed in 2171.4 ms\n"
+    },
+    {
+      "name": "api",
+      "command": "node scripts/validate_atlas.js --fast --suite=api",
+      "exitCode": 1,
+      "status": "KNOWN_DATA_GAP",
+      "elapsedMs": 4190.2702,
+      "output": "  [boundary equivalence] 9 snapshots, 1092 anchors, 6 margin/threshold fixtures\nAssertionError [ERR_ASSERTION]: Expected _syncTracedPrefecture to mark containing prefecture (黄州) with .is-traced\n    at Object.runApiSearchSuite [as fn] (D:\\C\\hack\\hackathon-main\\jiangshan-map\\scripts\\tests\\suite_api_search.js:1249:3)\n    at main (D:\\C\\hack\\hackathon-main\\jiangshan-map\\scripts\\validate_atlas.js:81:17)\n    at Object.<anonymous> (D:\\C\\hack\\hackathon-main\\jiangshan-map\\scripts\\validate_atlas.js:116:1)\n    at Module._compile (node:internal/modules/cjs/loader:1929:14)\n    at Object..js (node:internal/modules/cjs/loader:2060:10)\n    at Module.load (node:internal/modules/cjs/loader:1651:32)\n    at Module._load (node:internal/modules/cjs/loader:1443:12)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)\n    at node:internal/main/run_main_module:33:47 {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: false,\n  expected: true,\n  operator: '==',\n  diff: 'simple'\n}\n"
+    },
+    {
+      "name": "trace",
+      "command": "node scripts/validate_atlas.js --fast --suite=trace",
+      "exitCode": 1,
+      "status": "KNOWN_DATA_GAP",
+      "elapsedMs": 321.5164999999997,
+      "output": "AssertionError [ERR_ASSERTION]: Expected Qing row at Jingzhou not to show misleading 100 km neighbor 宜昌府, got <span class=\"t-era\">清</span><span class=\"t-val\">湖北（省）<span class=\"t-sub\">属 清 · 邻近古城：荆门州（78 km）</span></span>\n    at Object.runTraceGenealogySuite [as fn] (D:\\C\\hack\\hackathon-main\\jiangshan-map\\scripts\\tests\\suite_trace_genealogy.js:323:3)\n    at main (D:\\C\\hack\\hackathon-main\\jiangshan-map\\scripts\\validate_atlas.js:81:17)\n    at Object.<anonymous> (D:\\C\\hack\\hackathon-main\\jiangshan-map\\scripts\\validate_atlas.js:116:1)\n    at Module._compile (node:internal/modules/cjs/loader:1929:14)\n    at Object..js (node:internal/modules/cjs/loader:2060:10)\n    at Module.load (node:internal/modules/cjs/loader:1651:32)\n    at Module._load (node:internal/modules/cjs/loader:1443:12)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)\n    at node:internal/main/run_main_module:33:47 {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: false,\n  expected: true,\n  operator: '==',\n  diff: 'simple'\n}\n"
+    },
+    {
+      "name": "cartography",
+      "command": "node scripts/validate_atlas.js --fast --suite=cartography",
+      "exitCode": 0,
+      "status": "PASS",
+      "elapsedMs": 557.5192999999999,
+      "output": "  [timeline zoom] wheel zoom, touch long-press zoom/edge-pan/release, dblclick reset, zoom ticks, inline editor & scroll verified\n✓ Jiangshan Atlas suite [cartography] (fast) passed in 382.9 ms\n"
+    },
+    {
+      "name": "ui",
+      "command": "node scripts/validate_atlas.js --fast --suite=ui",
+      "exitCode": 1,
+      "status": "KNOWN_DATA_GAP",
+      "elapsedMs": 324.8734000000004,
+      "output": "AssertionError [ERR_ASSERTION]: \"齐\" search must consolidate cross-dynasty 齐郡 rows into 1 entry\n\n0 !== 1\n\n    at Object.runSearchRuntimeSuite [as fn] (D:\\C\\hack\\hackathon-main\\jiangshan-map\\scripts\\tests\\suite_search_runtime.js:194:14)\n    at main (D:\\C\\hack\\hackathon-main\\jiangshan-map\\scripts\\validate_atlas.js:81:17)\n    at Object.<anonymous> (D:\\C\\hack\\hackathon-main\\jiangshan-map\\scripts\\validate_atlas.js:116:1)\n    at Module._compile (node:internal/modules/cjs/loader:1929:14)\n    at Object..js (node:internal/modules/cjs/loader:2060:10)\n    at Module.load (node:internal/modules/cjs/loader:1651:32)\n    at Module._load (node:internal/modules/cjs/loader:1443:12)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)\n    at node:internal/main/run_main_module:33:47 {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: 0,\n  expected: 1,\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n"
+    }
+  ],
+  "warning": "KNOWN_DATA_GAP is an unresolved upstream assertion requiring omitted historical-prefecture geometry; modern provinces are now provided. It is not a passing full regression. No suite was skipped or rewritten to fabricate geometry."
+}

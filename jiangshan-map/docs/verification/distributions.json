@@ -1,0 +1,30 @@
+{
+  "public": {
+    "artifact": "_site-public",
+    "sourceFeatures": 1893,
+    "staticFiles": 523,
+    "historicalPrefectures": "omitted",
+    "gzipBytes": 365250,
+    "gzipCeiling": 365291
+  },
+  "academic": {
+    "distribution": "local-academic",
+    "redistributionAllowed": false,
+    "sourceLayers": 111,
+    "sourceFeatures": 3702,
+    "sourceIndexSha256": "9fce9e2ae3cdfd720c6ca49dd6f7e8f9f4c75e13d799714785011254b144b801",
+    "baselineSha256": "fff750e902166a3982613e1b9f09f7717f7f4ced79927e8f401debb96ee05a6d",
+    "outDir": "D:\\C\\hack\\hackathon-main\\jiangshan-map\\_academic"
+  },
+  "specializedTestsPassed": 54,
+  "browserAcademic": "PASS",
+  "browserPublic": "PASS",
+  "academicPrefectureAudit": "MATCHES_EXISTING_BASELINE_WITH_NONZERO_COUNTS",
+  "academicLegacyApi": "PASS",
+  "academicLegacyTraceUi": "INCOMPLETE: mock DOM lacks querySelector",
+  "fullRegressionPassed": false,
+  "remoteCiRun": false,
+  "deployed": false,
+  "realModelProviderTested": false,
+  "artifactChecksumsVerified": true
+}

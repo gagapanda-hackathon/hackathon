@@ -1,0 +1,22 @@
+{
+  "distribution": "local-academic",
+  "placeLookup": "PASS: 黄州所属郡州府",
+  "prefectureComparison": {
+    "a": 270,
+    "b": 270,
+    "disabled": false
+  },
+  "experimentsAndTutor": "PASS",
+  "evidence": "PASS: 宋史卷338",
+  "publicPackagerRefused": true,
+  "mobile": {
+    "width": 375,
+    "body": 375,
+    "panelRight": 367,
+    "sendBottom": 697,
+    "panelBottom": 708,
+    "labelRight": 149.890625
+  },
+  "uncaughtErrors": [],
+  "realProviderTested": false
+}

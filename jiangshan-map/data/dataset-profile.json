@@ -1,0 +1,15 @@
+{
+  "id": "round2-user-update-2026-12-05",
+  "distribution": "public",
+  "redistributionAllowed": true,
+  "upstreamCommit": "64ee0b91db2cfafd5a66b69390af42e34e1c508a",
+  "modernProvinces": "provided",
+  "historicalPrefectures": "omitted",
+  "referencePrefectureBaseline": {
+    "path": "data/atlas/reference/prefecture_baseline.json",
+    "sha256": "fff750e902166a3982613e1b9f09f7717f7f4ced79927e8f401debb96ee05a6d",
+    "scope": "reference_only",
+    "source": "用户于 2026-12-05 更新的嵌套目录 data/atlas/prefecture_baseline.json；仅含计数，不含几何。"
+  },
+  "reason": "第二轮用户更新提供了 35 项现代省界运行数据；历史 GeoJSON 源仍不含郡州府边界。历史快照以源文件构建，未合入新版中与源不一致的郡州府运行包。"
+}
