@@ -1,6 +1,6 @@
 {
   "type": "FeatureCollection",
-  "license": "Approximate historical boundaries for illustration, not surveyed borders. When reusing, credit Jiangshan Atlas (https://github.com/DeanChensj/jiangshan-map) and the sources in data/atlas/README.md. Prefecture-level (郡/州/府) boundaries derive from CHGIS V6 and the Hartwell China Historical GIS: academic, non-commercial use only; do not redistribute; not licensed under GPL-3.0.",
+  "license": "Approximate historical boundaries for illustration, not surveyed borders. Reuse requires attribution to the Jiangshan Atlas project and the sources listed in data/atlas/README.md. Prefecture-level (郡/州/府) boundaries derive from CHGIS V6 and the Hartwell China Historical GIS: academic, non-commercial use only; do not redistribute; not licensed under GPL-3.0.",
   "snapshot": {
     "polities": [
       "曹操",
@@ -25,6 +25,7 @@
       "s_donghan_a/乌孙",
       "s_zhanguo_a/岛夷诸部"
     ],
+    "prefRef": "s_donghan_e",
     "regionRef": "s_donghan",
     "caption": "215—218 年 · 曹操平汉中与孙刘湘水划界",
     "note": "215 年曹操西征阳平关迫降张鲁，取得汉中，并废省云中、五原、朔方、定襄四郡内迁置新兴郡；同年孙权与刘备以湘水为界平分荆州；216 年曹操扣留呼厨泉单于，分南匈奴为五部安置并州，河套边郡由此退出实控。"

@@ -1,6 +1,6 @@
 {
   "type": "FeatureCollection",
-  "license": "Approximate historical boundaries for illustration, not surveyed borders. When reusing, credit Jiangshan Atlas (https://github.com/DeanChensj/jiangshan-map) and the sources in data/atlas/README.md. Prefecture-level (郡/州/府) boundaries derive from CHGIS V6 and the Hartwell China Historical GIS: academic, non-commercial use only; do not redistribute; not licensed under GPL-3.0.",
+  "license": "Approximate historical boundaries for illustration, not surveyed borders. Reuse requires attribution to the Jiangshan Atlas project and the sources listed in data/atlas/README.md. Prefecture-level (郡/州/府) boundaries derive from CHGIS V6 and the Hartwell China Historical GIS: academic, non-commercial use only; do not redistribute; not licensed under GPL-3.0.",
   "snapshot": {
     "caption": "1616 — 1621 · 后金兴起辽东：努尔哈赤称汗建后金，萨尔浒之战重创明军，明尚守辽阳、沈阳",
     "note": "两京十三布政使司与辽东都司：1616 年努尔哈赤建后金于赫图阿拉",
@@ -33,6 +33,7 @@
       "s_ming_b0/西伯利亚汗国",
       "后金"
     ],
+    "prefRef": "s_ming_b",
     "regions": [
       "s_ming_a0/北直隶",
       "s_ming_0a/南直隶",

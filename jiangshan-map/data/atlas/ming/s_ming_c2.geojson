@@ -1,6 +1,6 @@
 {
   "type": "FeatureCollection",
-  "license": "Approximate historical boundaries for illustration, not surveyed borders. When reusing, credit Jiangshan Atlas (https://github.com/DeanChensj/jiangshan-map) and the sources in data/atlas/README.md. Prefecture-level (郡/州/府) boundaries derive from CHGIS V6 and the Hartwell China Historical GIS: academic, non-commercial use only; do not redistribute; not licensed under GPL-3.0.",
+  "license": "Approximate historical boundaries for illustration, not surveyed borders. Reuse requires attribution to the Jiangshan Atlas project and the sources listed in data/atlas/README.md. Prefecture-level (郡/州/府) boundaries derive from CHGIS V6 and the Hartwell China Historical GIS: academic, non-commercial use only; do not redistribute; not licensed under GPL-3.0.",
   "snapshot": {
     "caption": "1643 — 1644 · 李自成破潼关入秦与张献忠据湖广：大顺据秦豫、大西据湘鄂",
     "note": "两京十三布政使司：李自成据秦豫鄂北，张献忠据湖广",
@@ -35,6 +35,7 @@
       "s_ming_a/兰纳",
       "s_ming_c0/台湾（荷占）"
     ],
+    "prefRef": "s_ming_b",
     "regions": [
       "s_ming_a0/北直隶",
       "s_ming_0a/南直隶",

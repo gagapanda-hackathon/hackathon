@@ -1,6 +1,6 @@
 {
   "type": "FeatureCollection",
-  "license": "Approximate historical boundaries for illustration, not surveyed borders. When reusing, credit Jiangshan Atlas (https://github.com/DeanChensj/jiangshan-map) and the sources in data/atlas/README.md. Prefecture-level (郡/州/府) boundaries derive from CHGIS V6 and the Hartwell China Historical GIS: academic, non-commercial use only; do not redistribute; not licensed under GPL-3.0.",
+  "license": "Approximate historical boundaries for illustration, not surveyed borders. Reuse requires attribution to the Jiangshan Atlas project and the sources listed in data/atlas/README.md. Prefecture-level (郡/州/府) boundaries derive from CHGIS V6 and the Hartwell China Historical GIS: academic, non-commercial use only; do not redistribute; not licensed under GPL-3.0.",
   "snapshot": {
     "caption": "战国中期之初（前330 — 前317 · 雕阴之战秦尽取河西与五国相王）",
     "note": "前340年商鞅破魏收河西部分失地，前330年雕阴之战秦大破龙贾、魏尽献河西之地，前328年再纳上郡十五县；前323年公孙衍发起“五国相王”。此时宋、巴、蜀、越、中山与义渠诸国尚存。",
@@ -42,7 +42,16 @@
       "s_zhanguo_a/阿拉干",
       "s_zhanguo_a/岛夷诸部"
     ],
-    "regions": []
+    "prefectures": [
+      "s_zhanguo_a/关中（内史）",
+      "s_zhanguo_a/上郡",
+      "s_zhanguo_a/上党郡"
+    ],
+    "regions": [
+      "s_zhanguo_a/关中（内史）",
+      "s_zhanguo_a/上郡",
+      "s_zhanguo_a/上党郡"
+    ]
   },
   "features": [
     {

@@ -1,9 +1,10 @@
 {
   "type": "FeatureCollection",
-  "license": "Approximate historical boundaries for illustration, not surveyed borders. When reusing, credit Jiangshan Atlas (https://github.com/DeanChensj/jiangshan-map) and the sources in data/atlas/README.md. Prefecture-level (郡/州/府) boundaries derive from CHGIS V6 and the Hartwell China Historical GIS: academic, non-commercial use only; do not redistribute; not licensed under GPL-3.0.",
+  "license": "Approximate historical boundaries for illustration, not surveyed borders. Reuse requires attribution to the Jiangshan Atlas project and the sources listed in data/atlas/README.md. Prefecture-level (郡/州/府) boundaries derive from CHGIS V6 and the Hartwell China Historical GIS: academic, non-commercial use only; do not redistribute; not licensed under GPL-3.0.",
   "snapshot": {
     "caption": "1876 — 1881 · 左宗棠西征收复新疆：1876 克乌鲁木齐，1877—1878 收复南疆，伊犁仍为沙俄所占",
     "note": "府州政区：覆盖内地十八省及东北",
+    "prefRef": "s_qing_1755",
     "polities": [
       "清",
       "s_qing_f0/伊犁（沙俄侵占）",

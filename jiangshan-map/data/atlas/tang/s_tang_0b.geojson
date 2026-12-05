@@ -1,9 +1,10 @@
 {
   "type": "FeatureCollection",
-  "license": "Approximate historical boundaries for illustration, not surveyed borders. When reusing, credit Jiangshan Atlas (https://github.com/DeanChensj/jiangshan-map) and the sources in data/atlas/README.md. Prefecture-level (郡/州/府) boundaries derive from CHGIS V6 and the Hartwell China Historical GIS: academic, non-commercial use only; do not redistribute; not licensed under GPL-3.0.",
+  "license": "Approximate historical boundaries for illustration, not surveyed borders. Reuse requires attribution to the Jiangshan Atlas project and the sources listed in data/atlas/README.md. Prefecture-level (郡/州/府) boundaries derive from CHGIS V6 and the Hartwell China Historical GIS: academic, non-commercial use only; do not redistribute; not licensed under GPL-3.0.",
   "snapshot": {
     "caption": "621—624 年 · 虎牢决战与河北、江淮再乱",
     "note": "621 年李世民于虎牢擒窦建德、降王世充，李孝恭、李靖平萧铣，唐得河南、荆湘，次年岭南冯盎、交趾丘和归附。窦建德旧将刘黑闼旋即尽复河北故地，称汉东王，623 年败亡；杜伏威入朝后辅公祏据丹杨称宋帝，624 年平。幽州罗艺早已归唐；朔方梁师都依附突厥至 628 年，图中未单列。",
+    "prefRef": "s_tang_a",
     "polities": [
       "唐",
       "汉东（刘黑闼）",

@@ -1,6 +1,6 @@
 {
   "type": "FeatureCollection",
-  "license": "Approximate historical boundaries for illustration, not surveyed borders. When reusing, credit Jiangshan Atlas (https://github.com/DeanChensj/jiangshan-map) and the sources in data/atlas/README.md. Prefecture-level (郡/州/府) boundaries derive from CHGIS V6 and the Hartwell China Historical GIS: academic, non-commercial use only; do not redistribute; not licensed under GPL-3.0.",
+  "license": "Approximate historical boundaries for illustration, not surveyed borders. Reuse requires attribution to the Jiangshan Atlas project and the sources listed in data/atlas/README.md. Prefecture-level (郡/州/府) boundaries derive from CHGIS V6 and the Hartwell China Historical GIS: academic, non-commercial use only; do not redistribute; not licensed under GPL-3.0.",
   "snapshot": {
     "caption": "战国晚期（前247年 · 秦取赵晋阳、置太原郡）",
     "note": "前248—前247年蒙骜攻赵，取榆次、新城、狼孟等三十七城，秦置太原郡，赵国晋阳旧都入秦。",
@@ -36,7 +36,51 @@
       "s_zhanguo_a/阿拉干",
       "s_zhanguo_a/岛夷诸部"
     ],
-    "regions": []
+    "prefectures": [
+      "s_zhanguo_a/关中（内史）",
+      "s_zhanguo_c/陇西郡",
+      "s_zhanguo_a/上郡",
+      "s_zhanguo_b2/河东郡",
+      "s_zhanguo_a/上党郡",
+      "s_zhanguo_c2/太原郡",
+      "s_zhanguo_b/代郡",
+      "s_zhanguo_c/南阳郡",
+      "s_zhanguo_b/上谷郡",
+      "s_zhanguo_b/渔阳郡",
+      "s_zhanguo_b0/汉中郡",
+      "s_zhanguo_b0/蜀郡",
+      "s_zhanguo_b0/巴郡",
+      "s_zhanguo_b/辽西郡",
+      "s_zhanguo_b/辽东郡",
+      "s_zhanguo_b/云中郡",
+      "s_zhanguo_b/雁门郡",
+      "s_zhanguo_b/右北平郡",
+      "s_zhanguo_c/北地郡",
+      "s_zhanguo_c/南郡",
+      "s_zhanguo_c/黔中郡",
+      "s_zhanguo_c2/三川郡"
+    ],
+    "regions": [
+      "s_zhanguo_a/关中（内史）",
+      "s_zhanguo_c/陇西郡",
+      "s_zhanguo_a/上郡",
+      "s_zhanguo_b2/河东郡",
+      "s_zhanguo_a/上党郡",
+      "s_zhanguo_c2/太原郡",
+      "s_zhanguo_b/代郡",
+      "s_zhanguo_c/南阳郡",
+      "s_zhanguo_b/上谷郡",
+      "s_zhanguo_b/渔阳郡",
+      "s_zhanguo_b0/汉中郡",
+      "s_zhanguo_b0/蜀郡",
+      "s_zhanguo_b0/巴郡",
+      "s_zhanguo_b/辽西郡",
+      "s_zhanguo_b/辽东郡",
+      "s_zhanguo_c/北地郡",
+      "s_zhanguo_c/南郡",
+      "s_zhanguo_c/黔中郡",
+      "s_zhanguo_c2/三川郡"
+    ]
   },
   "features": [
     {

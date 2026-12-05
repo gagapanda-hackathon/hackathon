@@ -1,9 +1,10 @@
 {
   "type": "FeatureCollection",
-  "license": "Approximate historical boundaries for illustration, not surveyed borders. When reusing, credit Jiangshan Atlas (https://github.com/DeanChensj/jiangshan-map) and the sources in data/atlas/README.md. Prefecture-level (郡/州/府) boundaries derive from CHGIS V6 and the Hartwell China Historical GIS: academic, non-commercial use only; do not redistribute; not licensed under GPL-3.0.",
+  "license": "Approximate historical boundaries for illustration, not surveyed borders. Reuse requires attribution to the Jiangshan Atlas project and the sources listed in data/atlas/README.md. Prefecture-level (郡/州/府) boundaries derive from CHGIS V6 and the Hartwell China Historical GIS: academic, non-commercial use only; do not redistribute; not licensed under GPL-3.0.",
   "snapshot": {
     "caption": "617—618 年 · 隋末群雄并起：李渊入关中，瓦岗围洛阳",
     "note": "617 年李渊太原起兵入据长安，瓦岗李密据洛口仓围逼东都洛阳（隋王世充守洛阳），窦建德据河北（幽州罗艺守涿郡），杜伏威控淮南，萧铣据荆襄，薛举、李轨据陇右河西；隋炀帝驻江都，618 年三月遇弑。",
+    "prefRef": "s_sui",
     "regionRef": "s_sui",
     "polities": [
       "隋",

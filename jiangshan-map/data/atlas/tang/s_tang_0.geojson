@@ -1,9 +1,10 @@
 {
   "type": "FeatureCollection",
-  "license": "Approximate historical boundaries for illustration, not surveyed borders. When reusing, credit Jiangshan Atlas (https://github.com/DeanChensj/jiangshan-map) and the sources in data/atlas/README.md. Prefecture-level (郡/州/府) boundaries derive from CHGIS V6 and the Hartwell China Historical GIS: academic, non-commercial use only; do not redistribute; not licensed under GPL-3.0.",
+  "license": "Approximate historical boundaries for illustration, not surveyed borders. Reuse requires attribution to the Jiangshan Atlas project and the sources listed in data/atlas/README.md. Prefecture-level (郡/州/府) boundaries derive from CHGIS V6 and the Hartwell China Historical GIS: academic, non-commercial use only; do not redistribute; not licensed under GPL-3.0.",
   "snapshot": {
     "caption": "618—621 年 · 武德建唐与统一战争初期",
     "note": "618 年李渊于长安称帝建唐，当年破陇西薛仁杲，次年收河西李轨，620 年逐走南下并州的刘武周，据有关中、河东、陇右与巴蜀，与洛阳王世充、河北窦建德、江陵萧铣、江淮杜伏威并立（图示 620 年前后形势）。",
+    "prefRef": "s_tang_a",
     "polities": [
       "唐",
       "郑（王世充）",
