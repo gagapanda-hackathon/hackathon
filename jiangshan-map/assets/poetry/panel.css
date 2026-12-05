@@ -1,0 +1,162 @@
+#atlas-poetry {
+  --po-ink: #28271f;
+  --po-muted: #63594a;
+  --po-paper: #fbf6e9;
+  --po-edge: #dbccad;
+  --po-red: #9a372a;
+  --po-white: #fffdf6;
+  position: fixed;
+  z-index: 120;
+  inset: clamp(70px, 9vh, 110px) 14px max(15px, env(safe-area-inset-bottom)) auto;
+  display: flex;
+  flex-direction: column;
+  width: min(440px, calc(100vw - 28px));
+  color: var(--po-ink);
+  background: var(--po-paper);
+  border: 1px solid var(--po-edge);
+  border-radius: 16px;
+  box-shadow: 0 12px 40px #3d302f32;
+  font: 15px/1.55 "Noto Sans SC", "Microsoft YaHei", sans-serif;
+}
+
+#atlas-poetry[hidden] { display: none; }
+#atlas-poetry :where(h2, h3, h4, p) { margin: 0; }
+#atlas-poetry :where(a) { color: var(--po-red); text-underline-offset: 3px; }
+#atlas-poetry :where(summary) { cursor: pointer; font-weight: 700; }
+#atlas-poetry :where(summary, button, textarea, input, select):focus-visible {
+  outline: 2px solid var(--po-red);
+  outline-offset: 2px;
+}
+#atlas-poetry :where(button) {
+  padding: 7px 10px;
+  min-height: 36px;
+  border: 1px solid var(--po-edge);
+  border-radius: 8px;
+  color: var(--po-ink);
+  background: var(--po-white);
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+#atlas-poetry :where(button):is(:hover, [aria-pressed="true"]) {
+  background: #f2e4ca;
+  border-color: #a96945;
+}
+#atlas-poetry :where(button):disabled { cursor: default; opacity: .55; }
+#atlas-poetry .po-primary {
+  color: white;
+  background: var(--po-red);
+  border-color: var(--po-red);
+  font-weight: 700;
+}
+#atlas-poetry .po-primary:hover { background: #792a20; }
+#atlas-poetry :where(textarea, input:not([type="checkbox"]), select) {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 8px;
+  color: var(--po-ink);
+  background: var(--po-white);
+  border: 1px solid var(--po-edge);
+  border-radius: 7px;
+  font: inherit;
+}
+#atlas-poetry :where(textarea) { min-height: 72px; resize: vertical; }
+#atlas-poetry .po-input textarea { min-height: 104px; }
+#atlas-poetry :where(label) { display: block; margin-block: 7px; font-size: .9em; }
+#atlas-poetry .po-row { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+#atlas-poetry .po-row > label { flex: 1 1 125px; }
+#atlas-poetry .po-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 13px 16px 20px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#atlas-poetry .po-header {
+  justify-content: space-between;
+  padding: 11px 16px;
+  border-bottom: 1px solid var(--po-edge);
+}
+#atlas-poetry .po-header h2 {
+  font: 750 25px/1.2 "Noto Serif SC", "SimSun", serif;
+  color: var(--po-red);
+}
+#atlas-poetry .po-close { font-size: .84em; }
+#atlas-poetry :where(.po-meta, .po-mode, .po-extra, .po-help, .po-status) { color: var(--po-muted); font-size: .88em; }
+#atlas-poetry .po-mode { margin-top: 2px; }
+#atlas-poetry .po-status:empty { display: none; }
+#atlas-poetry .po-status {
+  padding: 8px 10px;
+  border-left: 3px solid #b4704e;
+  background: #f5ead8;
+}
+#atlas-poetry :where(.po-input, .po-section, .po-question, .po-present-controls) {
+  padding: 10px 12px;
+  border: 1px solid var(--po-edge);
+  border-radius: 10px;
+  background: var(--po-white);
+  overflow-wrap: anywhere;
+}
+#atlas-poetry .po-input > form { margin-top: 8px; }
+#atlas-poetry .po-input > form > button { margin-top: 8px; }
+#atlas-poetry .po-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+#atlas-poetry .po-tabs button { text-align: center; }
+#atlas-poetry .po-tabs button[aria-pressed="true"] { color: var(--po-red); font-weight: 800; }
+#atlas-poetry .po-body { display: grid; min-width: 0; gap: 10px; }
+#atlas-poetry .po-original {
+  padding: 13px 14px;
+  border-radius: 10px;
+  background: #f3e8d4;
+  border: 1px solid var(--po-edge);
+}
+#atlas-poetry .po-original h3 { font: 750 21px/1.4 "Noto Serif SC", "SimSun", serif; }
+#atlas-poetry .po-lines { display: grid; gap: 3px; margin-top: 6px; }
+#atlas-poetry .po-verse {
+  padding: 4px 7px;
+  border-color: transparent;
+  color: var(--po-ink);
+  background: transparent;
+  font: 700 17px/1.65 "Noto Serif SC", "SimSun", serif;
+  overflow-wrap: anywhere;
+}
+#atlas-poetry .po-verse[aria-pressed="true"] { color: #76291e; }
+#atlas-poetry .po-line-help { padding-inline: 7px; }
+#atlas-poetry :where(.po-section, .po-question, .po-present-controls) > :where(h3, p, .po-row, button) { margin-bottom: 6px; }
+#atlas-poetry .po-evidence {
+  display: inline;
+  min-height: 28px;
+  padding: 2px 5px;
+  border-color: transparent;
+  color: var(--po-red);
+  background: #f2e4ca;
+  font-size: .9em;
+}
+#atlas-poetry :where(.po-edit-card, .po-place) { padding: 8px 0; border-top: 1px solid var(--po-edge); }
+#atlas-poetry :where(.po-edit-card, .po-place):first-of-type { margin-top: 6px; }
+#atlas-poetry .po-place > .po-meta { margin-inline: 7px; }
+#atlas-poetry .po-place > p { margin-block: 4px; }
+#atlas-poetry .po-check { display: flex; align-items: center; gap: 7px; }
+#atlas-poetry .po-correct { color: #285436; font-weight: 700; }
+#atlas-poetry .po-retry { color: #863521; font-weight: 700; }
+#atlas-poetry .po-selection { color: var(--po-muted); }
+#atlas-poetry[data-view="present"] { width: min(500px, calc(100vw - 28px)); font-size: 17px; }
+#atlas-poetry[data-view="present"] .po-verse { font-size: 21px; }
+
+@media (max-width: 720px) {
+  #atlas-poetry, #atlas-poetry[data-view="present"] {
+    inset: auto 6px max(6px, env(safe-area-inset-bottom)) 6px;
+    width: auto;
+    max-height: 75vh;
+    max-height: 75dvh;
+  }
+  #atlas-poetry .po-scroll { padding: 10px 11px 16px; }
+  #atlas-poetry .po-header { padding: 8px 11px; }
+  #atlas-poetry :where(button, summary) { min-height: 40px; }
+  #atlas-poetry :where(textarea, input:not([type="checkbox"]), select) { font-size: 16px; }
+}
