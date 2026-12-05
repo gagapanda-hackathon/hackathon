@@ -21,10 +21,21 @@ P4 主板单独供电。采用转接板 `J1` 供电时，按乐鑫接线方案�
 
 ## 双蓝牙联调
 
-使用板载 **ESP32-C6**，P4 通过 ESP-Hosted 和板载 SDIO 使用它的蓝牙。P4 固件提供 BLE GATT 服务，笔记本和手机作为两个客户端。配置至少两个并发连接，第一台连上后重新开启广播，让第二台也能连上。原相册固件的蓝牙配置处于关闭状态，双连接仍待在目标板和手机上验证。[乐鑫 ESP-Hosted 指南](https://github.com/espressif/esp-hosted-mcu/blob/main/docs/getting-started-mcu.md) · [乐鑫 BLE 多连接指南](https://docs.espressif.com/projects/esp-idf/en/v6.1.1/esp32c6/api-guides/ble/ble-multiconnection-guide.html)
+板载 **ESP32-C6-MINI-1** 负责 Wi-Fi 和蓝牙。P4 通过 ESP-Hosted 和板载 SDIO 使用它的蓝牙。P4 固件提供 BLE GATT 服务，笔记本和手机作为两个客户端。配置至少两个并发连接，第一台连上后重新开启广播，让第二台也能连上。原相册固件的蓝牙配置处于关闭状态，双连接仍待在目标板和手机上验证。[乐鑫 ESP-Hosted 指南](https://github.com/espressif/esp-hosted-mcu/blob/main/docs/getting-started-mcu.md) · [乐鑫 BLE 多连接指南](https://docs.espressif.com/projects/esp-idf/en/v6.1.1/esp32c6/api-guides/ble/ble-multiconnection-guide.html)
 
 ## 实机联调顺序
 
 1. 冷启动，确认背光、画面、中文显示和四角触摸正常。
 2. 手机、笔记本分别连 P4，再验证两台同时在线，以及任一端断开后重新连接。
 3. 手机发送一句中文，经 P4 转给笔记本。笔记本先回一条固定文本，核对手机和 7 寸屏都显示同一条回复，再接本地模型。
+
+## 原始 PDF
+
+以下文件来自乐鑫开发板手册的公开下载区，保留原始 PDF。
+
+| 资料 | 用途 |
+| --- | --- |
+| 主板原理图 [v1.4](reference/esp32-p4-function-ev-board-v1.4-schematics.pdf) / [v1.5.2](reference/esp32-p4-function-ev-board-schematics_v1.52.pdf) | 按主板丝印选择对应版本，核对调试口、GPIO 和板载 C6 连接。 |
+| LCD 转接板 [原理图](reference/esp32-p4-function-ev-board-lcd-subboard-schematics.pdf) / [PCB 布局图](reference/esp32-p4-function-ev-board-lcd-subboard-pcb-layout.pdf) | 查 `J1` 供电、`J3` 排线、`J6` 复位与背光，以及接插件在实物上的位置。 |
+| [7 寸面板规格书](reference/display_datasheet.pdf) | 核对 AML070JGI50-07403L 的尺寸、引脚和显示时序。 |
+| [EK79007AD 数据手册](reference/display_driver_chip_EK79007AD_datasheet.pdf) | 调试屏幕初始化时查显示控制器的命令和时序。 |
