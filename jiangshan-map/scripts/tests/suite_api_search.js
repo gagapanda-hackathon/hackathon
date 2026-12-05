@@ -1188,7 +1188,21 @@ async function runApiSearchSuite(ctx) {
     !scrubbedZibo.includes('淄博') && !scrubbedZibo.includes('山东'),
     `Expected modern spoilers "山东/淄博" to be scrubbed from clue, got: ${scrubbedZibo}`
   );
+  // The deck draws 2 of its 5 questions randomly from a tier-0 pool of ~500 places,
+  // only ~20 of which are passes, so an unseeded 45-round sample misses every pass
+  // about 3% of the time. Pin the RNG so the sample is reproducible, and assert the
+  // pool itself carries the strategic passes.
+  const origRandom = Math.random;
+  let rngState = 0x9e3779b9;
+  Math.random = () => {
+    rngState = (rngState + 0x6d2b79f5) | 0;
+    let t = rngState;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
   let sawPassInDeck = false;
+  try {
   for (let run = 0; run < 45; run++) {
     const deck = ctrl._buildChallengeDeck();
     assert.strictEqual(deck.length, 5, `Expected 5 questions in challenge deck, got ${deck.length}`);
@@ -1221,6 +1235,13 @@ async function runApiSearchSuite(ctx) {
       }
     }
   }
+  } finally {
+    Math.random = origRandom;
+  }
+  assert(
+    ctrl._challengeBaseTiers[0].some((p) => p.settlement.isPass),
+    'STRATEGIC_PASSES must be seeded into the entry tier of the challenge pool'
+  );
   assert(sawPassInDeck, 'Expected STRATEGIC_PASSES to appear in challenge decks across 45 runs');
 
   // CUJ 9q: Onboarding Persistence (#2), Traced Prefecture Highlight (#5), Custom Route Dock (#3) & Mobile/Challenge UX (#6)
