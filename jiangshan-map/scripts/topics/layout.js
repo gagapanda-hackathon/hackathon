@@ -89,7 +89,6 @@ function renderTopHeader({ activeNav = '', lang = 'zh', mapBase = '../', langSwi
         <a href="${mapHref}">Interactive Map</a>
         <a href="index.html">Monographs</a>
         <a href="about-en.html"${activeNav === 'about' ? ' class="is-current"' : ''}>About</a>
-        <a href="https://github.com/DeanChensj/jiangshan-map" target="_blank" rel="noopener noreferrer">GitHub</a>
         <a class="lang-switch-link" href="${zhHref}" lang="zh-CN" title="阅读中文版">中文</a>
       </nav>
     </div>
@@ -109,8 +108,7 @@ function renderTopHeader({ activeNav = '', lang = 'zh', mapBase = '../', langSwi
         <a href="index.html"${activeNav === 'index' ? ' class="is-current"' : ''}>图志总览</a>
         <a href="persons.html"${activeNav === 'persons' ? ' class="is-current"' : ''}>人物志</a>
         <a href="places.html"${activeNav === 'places' ? ' class="is-current"' : ''}>地区志</a>
-        <a href="about.html"${activeNav === 'about' ? ' class="is-current"' : ''}>关于</a>
-        <a href="https://github.com/DeanChensj/jiangshan-map" target="_blank" rel="noopener noreferrer">GitHub</a>${enSwitchHtml}
+        <a href="about.html"${activeNav === 'about' ? ' class="is-current"' : ''}>关于</a>${enSwitchHtml}
         <button id="act-topic-hant" class="hant-toggle-btn no-hant" type="button" aria-pressed="false" title="切換為繁體中文">繁</button>
       </nav>
     </div>
@@ -209,15 +207,7 @@ function renderRelatedStrip(links) {
 function renderFooter(allDynasties, { showDynastyChips = false, lang = 'zh', mapBase = '../' } = {}) {
   const homeHref = escHtml(buildMapHref('', { lang, base: mapBase }));
   if (lang === 'en') {
-    return `      <div class="footer-oss-bar">
-        <div class="footer-oss-text"><strong>Jiangshan Atlas is open source (GPL-3.0)</strong> · View source or report an error</div>
-        <a class="footer-star-pill" href="https://github.com/DeanChensj/jiangshan-map" target="_blank" rel="noopener noreferrer">
-          <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
-          <span class="star-mark" aria-hidden="true">★</span>
-          <span>Star on GitHub</span>
-        </a>
-      </div>
-      <footer class="page-footer">
+    return `      <footer class="page-footer">
         <div>© Jiangshan Atlas · <a href="${homeHref}">.</a> · Historical boundaries are schematic approximations</div>
         <div><a href="index.html">Monographs</a> · <a href="about-en.html#sec-disclaimer">About &amp; Notices</a> · <a href="mailto:">Feedback</a></div>
       </footer>`;
@@ -235,15 +225,7 @@ function renderFooter(allDynasties, { showDynastyChips = false, lang = 'zh', map
         </div>
       </section>\n`
     : '';
-  return `${dynNavHtml}      <div class="footer-oss-bar">
-        <div class="footer-oss-text"><strong>江山时序完全开源（GPL-3.0）</strong> · 欢迎查看源码或参与勘误</div>
-        <a class="footer-star-pill" href="https://github.com/DeanChensj/jiangshan-map" target="_blank" rel="noopener noreferrer">
-          <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
-          <span class="star-mark" aria-hidden="true">★</span>
-          <span>在 GitHub 上点 Star →</span>
-        </a>
-      </div>
-      <footer class="page-footer">
+  return `${dynNavHtml}      <footer class="page-footer">
         <div>© 江山时序 · <a href="${homeHref}">.</a> · 历史疆域与政区为示意性近似</div>
         <div><a href="index.html">图志总览</a> · <a href="about.html">关于与声明</a> · <a href="mailto:">勘误反馈</a></div>
       </footer>`;

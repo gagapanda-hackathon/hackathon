@@ -195,8 +195,8 @@ ${buildFeatureCardsHtml(cards)}
         <pre class="about-code-block"><code>${escHtml(embedSnippet)}</code></pre>
 
         <h3 class="about-subhead">AI Agent、MCP 与 GeoJSON 导出</h3>
-        <p>面向大模型与开发者，项目提供 <a href="${BASE_URL}/llms.txt" target="_blank" rel="noopener">llms.txt</a>、零依赖本地 MCP Server（<a href="https://github.com/DeanChensj/jiangshan-map/blob/main/scripts/mcp_server.js" target="_blank" rel="noopener noreferrer">scripts/mcp_server.js</a>）以及浏览器端 <code class="about-prose-code">window.atlasAPI</code> 与 WebMCP（<code class="about-prose-code">navigator.modelContext</code>）接口，无需模型手算经纬度即可按年份与地名调用地图。</p>
-        <p>如需在其他地图引擎中使用矢量图层，可通过 <a href="https://github.com/DeanChensj/jiangshan-map/blob/main/scripts/export_geojson.js" target="_blank" rel="noopener noreferrer">scripts/export_geojson.js</a> 在本地导出标准 RFC 7946 GeoJSON（默认不包含受 CHGIS 条款限制的郡州府边界图层）。</p>
+        <p>面向大模型与开发者，项目提供 <a href="${BASE_URL}/llms.txt" target="_blank" rel="noopener">llms.txt</a>、零依赖本地 MCP Server（<code class="about-prose-code">scripts/mcp_server.js</code>）以及浏览器端 <code class="about-prose-code">window.atlasAPI</code> 与 WebMCP（<code class="about-prose-code">navigator.modelContext</code>）接口，无需模型手算经纬度即可按年份与地名调用地图。</p>
+        <p>如需在其他地图引擎中使用矢量图层，可通过 <code class="about-prose-code">scripts/export_geojson.js</code> 在本地导出标准 RFC 7946 GeoJSON（默认不包含受 CHGIS 条款限制的郡州府边界图层）。</p>
       </section>
 
       <section id="sec-disclaimer" class="section-card">
@@ -266,12 +266,12 @@ ${buildFeatureCardsHtml(cards)}
         </div>
 
         <h3 class="about-subhead">郡 / 州 / 府级边界（CHGIS）说明</h3>
-        <p>该图层不适用 GPL-3.0，仅用于本站非商业的历史地理科普展示，请勿从本仓库截取或再分发。如需郡州府边界数据，请至 CHGIS 官方渠道（Harvard Dataverse）按其条款获取（本地导出脚本默认不含该图层，仅在本地学术用途加 <code class="about-prose-code">--with-prefectures</code> 时导出）。引用格式：<em>CHGIS, Version: 6. © Fairbank Center for Chinese Studies of Harvard University and the Center for Historical Geographical Studies at Fudan University, 2016.</em> 数据溯源细节见 <a href="https://github.com/DeanChensj/jiangshan-map/blob/main/data/atlas/README.md" target="_blank" rel="noopener noreferrer">data/atlas/README.md</a>。</p>
+        <p>该图层不适用 GPL-3.0，仅用于本站非商业的历史地理科普展示，请勿从本仓库截取或再分发。如需郡州府边界数据，请至 CHGIS 官方渠道（Harvard Dataverse）按其条款获取（本地导出脚本默认不含该图层，仅在本地学术用途加 <code class="about-prose-code">--with-prefectures</code> 时导出）。引用格式：<em>CHGIS, Version: 6. © Fairbank Center for Chinese Studies of Harvard University and the Center for Historical Geographical Studies at Fudan University, 2016.</em> 数据溯源细节见 <code class="about-prose-code">data/atlas/README.md</code>。</p>
 
         <h3 class="about-subhead">转载、Fork 与镜像规范</h3>
         <ul class="about-prose-list">
-          <li><strong>转载与署名：</strong>复用 GPL-3.0 图层或数据时，请注明「江山时序 Jiangshan Atlas」并附 <a href="https://github.com/DeanChensj/jiangshan-map" target="_blank" rel="noopener noreferrer">GitHub 仓库链接</a> 及上文所列原始来源；含郡州府边界图层的截图同样受 CHGIS 条款约束。</li>
-          <li><strong>Fork 与衍生部署：</strong>欢迎基于开源代码二次开发或自行部署。请使用 GitHub <strong>Fork</strong> 创建仓库以便访客追溯上游，保留页面中的 GitHub 开源链接，并在网站及说明中注明为第三方部署或衍生项目。</li>
+          <li><strong>转载与署名：</strong>复用 GPL-3.0 图层或数据时，请注明「江山时序 Jiangshan Atlas」及上文所列原始来源；含郡州府边界图层的截图同样受 CHGIS 条款约束。</li>
+          <li><strong>Fork 与衍生部署：</strong>欢迎基于开源代码二次开发或自行部署。请在网站及说明中注明为第三方部署或衍生项目。</li>
           <li><strong>官方站点：</strong>官方网站唯一地址为 <a href="${BASE_URL}/">${BASE_URL}/</a>，第三方部署请勿以官方站点身份出现（可标注「基于江山时序」或「江山时序非官方镜像」）。</li>
         </ul>
       </section>
@@ -279,9 +279,9 @@ ${buildFeatureCardsHtml(cards)}
       <section id="sec-contact" class="section-card">
         <h2>五、勘误、贡献与权利人联系</h2>
         <ul class="about-prose-list">
-          <li><strong>留言与史料勘误：</strong>发现年份、地名沿革或史料出处有误，可在 <a href="${escHtml(mHref(''))}">交互舆图</a> 右上角「⋯」菜单点击「访客留言 · 史料勘误」直接反馈，提交 <a href="https://github.com/DeanChensj/jiangshan-map/issues/new?template=data-error.yml" target="_blank" rel="noopener noreferrer">GitHub 纠错 Issue</a>（欢迎附上出处），或发邮件至 <a href="mailto:"></a>。</li>
-          <li><strong>参与项目共建：</strong>查阅 <a href="https://github.com/DeanChensj/jiangshan-map/blob/main/CONTRIBUTING_ZH.md" target="_blank" rel="noopener noreferrer">中文贡献指南（CONTRIBUTING_ZH.md）</a> 了解数据规范与校验流程。</li>
-          <li><strong>权利人联系：</strong>如果您是本仓库中某项内容的权利人且认为使用不当，请提 <a href="https://github.com/DeanChensj/jiangshan-map/issues" target="_blank" rel="noopener noreferrer">GitHub Issue</a> 或致信 <a href="mailto:"></a>，我们将及时回复并按需处理或移除。</li>
+          <li><strong>留言与史料勘误：</strong>发现年份、地名沿革或史料出处有误，可在 <a href="${escHtml(mHref(''))}">交互舆图</a> 右上角「⋯」菜单点击「访客留言 · 史料勘误」直接反馈（欢迎附上出处）。</li>
+          <li><strong>参与项目共建：</strong>查阅 <code class="about-prose-code">CONTRIBUTING_ZH.md</code> 了解数据规范与校验流程。</li>
+          <li><strong>权利人联系：</strong>如果您是本仓库中某项内容的权利人且认为使用不当，请通过「访客留言」提交，我们将及时回复并按需处理或移除。</li>
           <li><strong>创作手记：</strong>欢迎阅读 <a href="https://localhost/history/atlas/2026/10/25/jiangshan-map-story.html" target="_blank" rel="noopener noreferrer">《从历史课本里的插图，到 GitHub 1k star：「江山时序」背后的故事》</a> 与 <a href="https://localhost/about/" target="_blank" rel="noopener noreferrer">作者主页</a>。</li>
         </ul>
       </section>`;
@@ -473,8 +473,8 @@ ${buildFeatureCardsHtml(cards)}
         <pre class="about-code-block"><code>${escHtml(embedSnippet)}</code></pre>
 
         <h3 class="about-subhead">AI Agents, MCP &amp; GeoJSON Export</h3>
-        <p>For developers and AI tools, the repository includes <a href="${BASE_URL}/llms.txt" target="_blank" rel="noopener">llms.txt</a>, a zero-dependency stdio MCP server (<a href="https://github.com/DeanChensj/jiangshan-map/blob/main/scripts/mcp_server.js" target="_blank" rel="noopener noreferrer">scripts/mcp_server.js</a>), and browser <code class="about-prose-code">window.atlasAPI</code> / WebMCP (<code class="about-prose-code">navigator.modelContext</code>) endpoints so agents can resolve historical places by year and name without guessing coordinates.</p>
-        <p>To use the vector layers in Leaflet, MapLibre, or QGIS, export standard RFC 7946 GeoJSON locally with <a href="https://github.com/DeanChensj/jiangshan-map/blob/main/scripts/export_geojson.js" target="_blank" rel="noopener noreferrer">scripts/export_geojson.js</a> (CHGIS prefecture boundaries are excluded by default).</p>
+        <p>For developers and AI tools, the repository includes <a href="${BASE_URL}/llms.txt" target="_blank" rel="noopener">llms.txt</a>, a zero-dependency stdio MCP server (<code class="about-prose-code">scripts/mcp_server.js</code>), and browser <code class="about-prose-code">window.atlasAPI</code> / WebMCP (<code class="about-prose-code">navigator.modelContext</code>) endpoints so agents can resolve historical places by year and name without guessing coordinates.</p>
+        <p>To use the vector layers in Leaflet, MapLibre, or QGIS, export standard RFC 7946 GeoJSON locally with <code class="about-prose-code">scripts/export_geojson.js</code> (CHGIS prefecture boundaries are excluded by default).</p>
       </section>
 
       <section id="sec-disclaimer" class="section-card">
@@ -544,11 +544,11 @@ ${buildFeatureCardsHtml(cards)}
         </div>
 
         <h3 class="about-subhead">Prefecture-Level Boundaries (CHGIS)</h3>
-        <p>This layer is excluded from GPL-3.0 and shown strictly for non-commercial educational display. Please do not republish it from this repository; obtain CHGIS directly from Harvard Dataverse under its terms (local GeoJSON exports omit it unless <code class="about-prose-code">--with-prefectures</code> is passed for private academic use). Citation: <em>CHGIS, Version: 6. © Fairbank Center for Chinese Studies of Harvard University and the Center for Historical Geographical Studies at Fudan University, 2016.</em> Provenance: <a href="https://github.com/DeanChensj/jiangshan-map/blob/main/data/atlas/README.md" target="_blank" rel="noopener noreferrer">data/atlas/README.md</a>.</p>
+        <p>This layer is excluded from GPL-3.0 and shown strictly for non-commercial educational display. Please do not republish it from this repository; obtain CHGIS directly from Harvard Dataverse under its terms (local GeoJSON exports omit it unless <code class="about-prose-code">--with-prefectures</code> is passed for private academic use). Citation: <em>CHGIS, Version: 6. © Fairbank Center for Chinese Studies of Harvard University and the Center for Historical Geographical Studies at Fudan University, 2016.</em> Provenance: <code class="about-prose-code">data/atlas/README.md</code>.</p>
 
         <h3 class="about-subhead">Reuse, Forks &amp; Naming</h3>
         <ul class="about-prose-list">
-          <li><strong>Attribution:</strong> When reusing GPL-3.0 layers, credit <strong>江山时序 Jiangshan Atlas</strong> with a link to <a href="https://github.com/DeanChensj/jiangshan-map" target="_blank" rel="noopener noreferrer">GitHub</a> and cite the upstream sources above. Screenshots showing the prefecture layer remain subject to CHGIS terms.</li>
+          <li><strong>Attribution:</strong> When reusing GPL-3.0 layers, credit <strong>江山时序 Jiangshan Atlas</strong> and cite the upstream sources above. Screenshots showing the prefecture layer remain subject to CHGIS terms.</li>
           <li><strong>Forks &amp; mirrors:</strong> Please use GitHub's <strong>Fork</strong> button rather than copying files into a separate repository, and keep a visible link back to the upstream project.</li>
           <li><strong>Official site:</strong> The official site is <a href="${BASE_URL}/">${BASE_URL}/</a>. Third-party deployments should label themselves as derivatives or unofficial mirrors.</li>
         </ul>
@@ -557,9 +557,9 @@ ${buildFeatureCardsHtml(cards)}
       <section id="sec-contact" class="section-card">
         <h2>5. Feedback &amp; Contact</h2>
         <ul class="about-prose-list">
-          <li><strong>Errata &amp; notes:</strong> Report a wrong year, place, or citation via "Guestbook &amp; Errata" in the <a href="${escHtml(mHref(''))}">Interactive Map</a> <code class="about-prose-code">...</code> menu, open a <a href="https://github.com/DeanChensj/jiangshan-map/issues/new?template=data-error.yml" target="_blank" rel="noopener noreferrer">GitHub data correction issue</a>, or email <a href="mailto:"></a>.</li>
-          <li><strong>Contributing:</strong> See <a href="https://github.com/DeanChensj/jiangshan-map/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">CONTRIBUTING.md</a> for data conventions and CI checks.</li>
-          <li><strong>Rights holders:</strong> If you hold rights in any material here and believe it is used improperly, please <a href="https://github.com/DeanChensj/jiangshan-map/issues" target="_blank" rel="noopener noreferrer">open an issue</a> or email <a href="mailto:"></a> for prompt review or removal.</li>
+          <li><strong>Errata &amp; notes:</strong> Report a wrong year, place, or citation via "Guestbook &amp; Errata" in the <a href="${escHtml(mHref(''))}">Interactive Map</a> <code class="about-prose-code">...</code> menu.</li>
+          <li><strong>Contributing:</strong> See <code class="about-prose-code">CONTRIBUTING.md</code> for data conventions and CI checks.</li>
+          <li><strong>Rights holders:</strong> If you hold rights in any material here and believe it is used improperly, please reach us through the "Guestbook &amp; Errata" form for prompt review or removal.</li>
           <li><strong>Story &amp; author:</strong> <a href="https://localhost/history/atlas/2026/10/25/jiangshan-map-story.html" target="_blank" rel="noopener noreferrer">Making-of essay (ZH)</a> · <a href="https://localhost/about/" target="_blank" rel="noopener noreferrer">localhost/about</a>.</li>
         </ul>
       </section>`;

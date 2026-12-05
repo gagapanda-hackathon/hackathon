@@ -1,21 +1,20 @@
 # 上游与数据来源
 
 本目录是基于「江山时序 Jiangshan Atlas」的团队开发副本。
-上游为 https://github.com/DeanChensj/jiangshan-map，基线提交为 `64ee0b91db2cfafd5a66b69390af42e34e1c508a`。保留原作者声明和 GPL-3.0 许可证。
+基线提交为 `64ee0b91db2cfafd5a66b69390af42e34e1c508a`。保留 GPL-3.0 许可证。
 本副本于 2026-12-05 整理。
 
 本副本包含地图程序、可分发的历史疆域与一级政区、人物行迹、地名和史料等。
 整理时移除了 CHGIS / Hartwell 派生的郡、州、府级边界及其基准文件，重新生成了地图数据包。
-DataV GeoAtlas 的现代省界也未打包，原始预览图由 README 链接到上游。
+DataV GeoAtlas 的现代省界也未打包，原始预览图由 README 链接。
 
-可在本目录启动静态 HTTP 服务浏览。上游依赖郡州府或现代省界数据的演示和测试需要对应图层。
-查看完整地图可使用上游在线版 https://deanchen.me/jiangshan-map/ 。
+可在本目录启动静态 HTTP 服务浏览。依赖郡州府或现代省界数据的演示和测试需要对应图层。
 
 ## 第二轮整合（2026-12-05）
 
 用户更新解压于 `../hackathon-main/jiangshan-map/`，已将其中的界面、同源站点链接、反馈与部署配置整合至本目录，并保留第一轮时空对比。新增的 DataV 现代省界来自用户已提供的 `js/china_geo_data.js`（35 项），并非重新下载或生成；使用与分发仍须遵守原数据条款。
 
-更新副本中的历史运行包含 CHGIS/Hartwell 郡州府数据，但其 GeoJSON 源与运行包不一致。本目录继续以已有可分发 GeoJSON 构建历史快照，不将该运行包重新打包。前文“现代省界未打包”描述的是第一轮基线；当前能力见 `data/dataset-profile.json`。原作者和本文件记录的源码基线声明保持有效。
+更新副本中的历史运行包含 CHGIS/Hartwell 郡州府数据，但其 GeoJSON 源与运行包不一致。本目录继续以已有可分发 GeoJSON 构建历史快照，不将该运行包重新打包。前文“现代省界未打包”描述的是第一轮基线；当前能力见 `data/dataset-profile.json`。源码基线声明保持有效。
 
 ## 第三轮后更新整合（2026-12-05）
 

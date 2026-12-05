@@ -37,7 +37,7 @@ const { execFileSync } = require('child_process');
 const ROOT = path.join(__dirname, '..');
 const SRC = path.join(ROOT, 'data/sources');
 const CACHE = path.join(os.tmpdir(), 'jiangshan-sources-cache');
-const USER_AGENT = 'jiangshan-map-check-sources/1.0 (+https://github.com/DeanChensj/jiangshan-map)';
+const USER_AGENT = 'jiangshan-map-check-sources/1.0';
 const REQUEST_GAP_MS = 1500; // Wikisource throttles bursts.
 const NON_RECORD_FILES = new Set(['works.json', 'baseline.json']);
 

@@ -220,8 +220,8 @@ python3 skills/jiangshan-atlas/scripts/jiangshan.py --year 1079,1080,1094,1097 -
 项目为纯静态网页，无需安装任何依赖或构建工具，克隆后用任意静态服务器打开即可：
 
 ```bash
-git clone https://github.com/DeanChensj/jiangshan-map.git
-cd jiangshan-map
+git clone https://github.com/gagapanda/hackathon.git
+cd hackathon/jiangshan-map
 python3 -m http.server 8000
 ```
 
@@ -296,19 +296,18 @@ hit.prefecture;                  // 默认为 null；加 --with-prefectures 导�
 
 **近似边界**：地图中的历史疆域与政区边界为示意性近似，用于直观呈现各时期大致的管辖范围，并非测绘成果，请勿作为精确或权威的边界依据引用。
 
-**转载与复用**：复用 GPL-3.0 图层时，请注明「江山时序 Jiangshan Atlas」并附 https://github.com/DeanChensj/jiangshan-map ，同时注明上文所列原始来源。含郡州府图层的截图同样受 CHGIS 条款约束。
+**转载与复用**：复用 GPL-3.0 图层时，请注明「江山时序 Jiangshan Atlas」，同时注明上文所列原始来源。含郡州府图层的截图同样受 CHGIS 条款约束。
 
 **Fork、镜像与二次开发**：欢迎基于本项目二次开发或自行部署。请：
-- 用 GitHub 的 **Fork** 按钮创建仓库，不要把代码复制到一个新仓库里，这样访问者能找到上游项目，你以后同步更新也更方便；
-- 在你的网站上保留指向 https://github.com/DeanChensj/jiangshan-map 的可见链接（页面里自带的 GitHub 链接即可，请勿删除）；
+- 在你的副本中保留本项目的 GPL-3.0 许可证与来源说明，以便后续同步更新和溯源；
 - 在网站和 README 里写明这是第三方部署或衍生项目，不是官方站点。
 
 **项目名称**：官方网站为 ./ 。第三方部署和衍生项目请勿以「江山时序」官方站点的身份出现，可以写「基于江山时序」或「江山时序非官方镜像」。
 
-**权利人联系**：如果您是本仓库中某项内容的权利人，认为使用不当，请[提交 issue](https://github.com/DeanChensj/jiangshan-map/issues)，我们会及时回复，必要时删除。
+**权利人联系**：如果您是本仓库中某项内容的权利人，认为使用不当，请通过交互舆图「访客留言 · 史料勘误」提交，我们会及时回复，必要时删除。
 
 **参与贡献**：参见 [中文贡献指南 (`CONTRIBUTING_ZH.md`)](CONTRIBUTING_ZH.md)（[English Contributing Guide](CONTRIBUTING.md)）了解项目结构、史料校勘规范与自动化校验流程。
 
-**数据纠错**：发现年份、地点或描述有误，请[提交纠错 issue](https://github.com/DeanChensj/jiangshan-map/issues/new?template=data-error.yml)，最好附上出处。
+**数据纠错**：发现年份、地点或描述有误，请通过交互舆图菜单中的「访客留言 · 史料勘误」提交，最好附上出处。
 
 Copyright © 2026 。除上文注明的例外，采用 GPL-3.0（见 [LICENSE](LICENSE)）。

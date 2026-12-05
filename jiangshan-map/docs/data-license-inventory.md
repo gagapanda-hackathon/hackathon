@@ -4,7 +4,7 @@
 
 | 数据 | 来源 | 状态 / 许可 | 加工方式 |
 | --- | --- | --- | --- |
-| 地图程序 | UPSTREAM.md 指向 DeanChensj/jiangshan-map，64ee0b91db2cfafd5a66b69390af42e34e1c508a | 保留 GPL-3.0、原作者声明；分发修改版须提供源码 | 小型扩展模块接入，不重写地图 |
+| 地图程序 | UPSTREAM.md 记录基线提交 64ee0b91db2cfafd5a66b69390af42e34e1c508a | 保留 GPL-3.0；分发修改版须提供源码 | 小型扩展模块接入，不重写地图 |
 | 历史疆域、一级政区 | data/atlas/、data/atlas/README.md | 复用副本中可分发数据；示意性复原，并非测绘成果 | 沿用 build_atlas.js 与已有投影，不计算精确面积 |
 | 现代省界 | 第二轮用户更新的 js/china_geo_data.js；该副本 UPSTREAM.md 标注 DataV GeoAtlas | 第一轮缺失；第二轮已提供 35 项，仍受原数据使用条款约束 | 直接复用用户提供的真实几何，只作现代位置参照，未下载或生成替代数据 |
 | 郡州府边界 | UPSTREAM.md 记录 CHGIS/Hartwell 派生数据已移除 | 缺失，受原始许可限制，不重新打包 | 不用空数据推断历史事实 |
