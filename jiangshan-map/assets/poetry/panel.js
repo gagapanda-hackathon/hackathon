@@ -33,6 +33,7 @@
   const speak = text => { status.textContent = text; };
   const titleOf = lesson => lesson.poem.title || '自定义作品';
   const setInputValue = (name, value) => { form.elements[name].value = value ?? ''; };
+  const catalogue = () => Core.atlasCatalogue(window.ATLAS_LORE_DATA, window.DYNASTY_DATA);
 
   function formField(labelText, name, type = 'text') {
     const label = newTag('label', labelText);
@@ -114,7 +115,7 @@
     const input = { ...fields, year: fields.year ? Number(fields.year) : null };
     if (fields.year && Core.yearOf(input.year) === null) { speak('请输入地图可用的公元年份。'); return; }
     let local;
-    try { local = Core.localDraft(input, window.ATLAS_LORE_DATA?.PLACE_GAZETTEER); }
+    try { local = Core.localDraft(input, catalogue()); }
     catch (error) { speak(error.message); return; }
     setLesson(local, { keepInput: true });
     inputBox.open = false;
@@ -134,7 +135,7 @@
       });
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error);
-      const draft = Core.withModel(local.poem, payload.analysis, window.ATLAS_LORE_DATA?.PLACE_GAZETTEER);
+      const draft = Core.withModel(local.poem, payload.analysis, catalogue());
       if (!draft) throw new Error('分析结果缺少可核对的逐句释义。');
       if (request !== controller || teacherEdits) {
         if (request === controller) speak('教师视图中的编辑已保留。重新分析可取得模型草稿。');

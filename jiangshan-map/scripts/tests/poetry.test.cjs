@@ -41,6 +41,10 @@ test('任意作品支持简繁与无地点，证据须逐字来自原文', () =>
   const output = Core.withModel(sample, valid, []);
   assert.deepEqual(output.analysis.landmarks, []);
   assert.deepEqual(output.analysis.sources, []);
+  const catalogue = [{ name: '扬州', aliases: ['广陵'] }];
+  const falsePlace = { line: 1, quote: '明月光', name: '明月', place: '明月', year: 700 };
+  assert.deepEqual(Core.withModel(sample, { ...valid, landmarks: [falsePlace] }, catalogue).analysis.landmarks, []);
+  assert.equal(Core.localDraft({ text: '三月下扬州。' }, catalogue).analysis.landmarks[0].place, '扬州');
   assert.equal(Core.withModel(sample, { ...valid, reading: valid.reading.slice(0, 1) }, []), null);
   assert.equal(Core.withModel(sample, { ...valid, questions: [{ ...valid.questions[0], answer: 5 }] }, []), null);
   const local = Core.localDraft({ text: '孤帆远影碧空尽。故人西辞黄鹤楼。' },

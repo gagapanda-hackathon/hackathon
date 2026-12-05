@@ -103,6 +103,20 @@
     };
   }
 
+  function atlasCatalogue(lore, dynasties) {
+    const settlements = Array.isArray(dynasties) ? dynasties.flatMap(dynasty => dynasty.settlements || []) : [];
+    const places = (lore?.PLACE_GAZETTEER || []).map(entry => ({
+      name: entry.name, aliases: entry.aliases || []
+    }));
+    const known = new Set(places.map(entry => entry.name));
+    for (const entry of settlements) {
+      if (!entry.ancient || known.has(entry.ancient)) continue;
+      known.add(entry.ancient);
+      places.push({ name: entry.ancient });
+    }
+    return places;
+  }
+
   function catalogueIndex(gazetteer) {
     return list(gazetteer, 4000).flatMap(entry =>
       [entry.name, ...list(entry.aliases, 30)].flatMap(alias =>
@@ -151,7 +165,9 @@
     const draft = lesson(input, response);
     if (!draft.analysis.summary || draft.analysis.reading.length !== draft.poem.lines.length ||
         draft.analysis.reading.some(row => !row.meaning) || !draft.analysis.questions.length) return null;
-    draft.analysis.landmarks = [...draft.analysis.landmarks, ...baseline.analysis.landmarks]
+    const knownPlaces = new Set(catalogueIndex(gazetteer).map(entry => entry.alias));
+    const recognized = draft.analysis.landmarks.filter(row => knownPlaces.has(row.place));
+    draft.analysis.landmarks = [...recognized, ...baseline.analysis.landmarks]
       .filter((row, index, all) => all.findIndex(other => other.quote === row.quote && other.line === row.line &&
         other.place === row.place) === index).slice(0, 16);
     return draft;
@@ -163,5 +179,5 @@
       selection.every((value, index) => value === question.answer[index]);
   }
 
-  return { MAX_TEXT, KINDS, poem, lesson, localDraft, withModel, yearOf, isCorrect };
+  return { MAX_TEXT, KINDS, poem, lesson, localDraft, withModel, atlasCatalogue, yearOf, isCorrect };
 });

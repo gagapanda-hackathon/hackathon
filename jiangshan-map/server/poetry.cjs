@@ -5,6 +5,7 @@ const path = require('node:path');
 const { createHash } = require('node:crypto');
 const { createTutorServer, fromEnvironment, assertLocalBinding } = require('./ai/tutor_gateway.cjs');
 const Core = require('../assets/poetry/core.js');
+const { AtlasDomainService } = require('./atlas_domain.cjs');
 
 const ROOT = path.resolve(__dirname, '..');
 const API = '/api/poetry';
@@ -43,6 +44,7 @@ const system = [
   'summary 是全篇解读，reading 对每个 lines 项包含 line(原句 id 整数)、meaning(白话释义)、note(词义、结构或修辞)。',
   'imagery 和 background 是数组，每项有 line、quote、text，内容分别为意象情感和有文本依据的背景或典故。没有根据时返回空数组。',
   'landmarks 是数组，每项有 line、quote、name(显示名)、place(可查询地点名)、year(整数或 null)、kind(地点/想象路线/行迹/用典/地点对照/待核)、detail。没有地名填空数组；多个重复地名只保留确有帮助的候选。',
+  '地名只收录原文确实提到的地点。逐句释义应考虑古汉语倒装、方位和词义。',
   '写作年份不能替代诗里用典的历史年份，也不能把设想当成已发生的行程。若输入未提供可靠年份，地点 year 默认 null。',
   'questions 包含 1 至 3 道有明确答案的原文举证选择题，每题含 line、quote、prompt、choices(2至4个字符串)、answer(从0起的整数)、hint、explanation。',
   '所有 quote 必须从对应原句连续逐字引用，保持简繁和标点。不要添加 URL、代码、坐标或其他字段，不要输出 Markdown。'
@@ -109,6 +111,7 @@ function createPoetryServer({ config = modelSettings(), fetchImpl = fetch, tutor
   atlas.removeListener('request', tutor);
   const html = addPoetry(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'));
   let active = 0;
+  let catalogue;
   atlas.on('request', async (req, res) => {
     const url = new URL(req.url, 'http://localhost');
     if ((url.pathname === '/' || url.pathname === '/index.html') && ['GET', 'HEAD'].includes(req.method)) {
@@ -144,7 +147,11 @@ function createPoetryServer({ config = modelSettings(), fetchImpl = fetch, tutor
       try { document = Core.poem(JSON.parse(await readBounded(req, MAX_REQUEST))); }
       catch (error) { json(res, 400, { error: error instanceof SyntaxError ? '原文数据格式有误。' : error.message }); return; }
       const proposed = await generate(document, config, fetchImpl, controller.signal);
-      const lesson = Core.withModel(document, proposed, []);
+      if (!catalogue) {
+        const atlasData = new AtlasDomainService().getAtlas();
+        catalogue = Core.atlasCatalogue(atlasData.lore, atlasData.dynasties);
+      }
+      const lesson = Core.withModel(document, proposed, catalogue);
       if (!lesson) throw new Error('模型结果缺少可核对的逐句释义或练习。');
       json(res, 200, { analysis: lesson.analysis });
     } catch (_) {
