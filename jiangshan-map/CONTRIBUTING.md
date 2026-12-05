@@ -38,7 +38,7 @@ We welcome contributions of all kinds, including:
 │   ├── atlas_snapshots.js   # Generated from data/atlas/: topology-deduplicated & VLQ delta-encoded polity/prefecture polygons (lazy-loaded on demand)
 │   ├── china_geo_data.js    # VLQ delta-encoded modern provincial boundaries for the `Provinces` reference layer, plus the rivers, lakes & paleo-sea masks drawn under them (HYDRO_DATA)
 │   └── i18n_dict.js         # Chinese-English dictionary for historical polities, prefectures, cities, and milestones
-├── workers/stats/           # Cloudflare Worker behind stats.deanchen.me: write-only endpoint storing click counts in Workers Analytics Engine
+├── workers/stats/           # Cloudflare Worker behind stats.localhost: write-only endpoint storing click counts in Workers Analytics Engine
 ├── skills/
 │   └── jiangshan-atlas/     # Agent Skill (SKILL.md) & zero-dependency CLI screenshot/inspection tool (scripts/jiangshan.py)
 └── scripts/
@@ -60,7 +60,7 @@ We welcome contributions of all kinds, including:
 1. **Clone and Serve Locally**:
    Built with vanilla ES6 and SVG with zero runtime dependencies—simply serve the repository root with any static HTTP server. No npm install is needed to serve the checked-in site:
    ```bash
-   git clone https://github.com/DeanChensj/jiangshan-map.git
+   git clone https://github.com//jiangshan-map.git
    cd jiangshan-map
    python3 -m http.server 8000
    ```

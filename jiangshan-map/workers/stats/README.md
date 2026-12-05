@@ -1,4 +1,4 @@
-# stats.deanchen.me — anonymous click counter
+# stats.localhost — anonymous click counter
 
 A write-only Cloudflare Worker that receives batched counts from `js/atlas_track.js` and stores them in Workers Analytics Engine (dataset `jiangshan_clicks`).
 
@@ -21,18 +21,18 @@ The three kinds:
 - **`feat`** — a feature was opened: `person:<key>`, `multi:<keys>`, `story:<key>`, `relic:<key>`, `place_card`, `polity:<key>` / `polity:other` / `polity:era`, `timeline_zoom`, `dyn:<key>` (intentional timeline dynasty visit, deduplicated once per page session and ignoring landing default, autoplay, quiz jumps, and mid-drag pass-throughs), `quiz_start`, `quiz_finish`, `search:<result kind>`. Counted once per open, not per internal call: the app re-invokes these methods when lazy bundles finish loading and on every year change. Returning to a chronicle from a place card is not a new open. A view restored from a deep link counts as one open.
 - **`entry`** — what kind of link the visitor landed on: `home`, `year`, `person`, `multi`, `event`, `place`, `polity`, `quiz`, `search`, `embed`.
 
-No cookies, no local storage, no IP addresses, no search text, no coordinates. Tallies flush on `visibilitychange` (`hidden`) and `pagehide` (with a 10-minute safety timer) so long sessions do not split rows every minute. The tracker is off outside `deanchen.me` and when Do Not Track or Global Privacy Control is enabled. Visitors with a content blocker may not be counted.
+No cookies, no local storage, no IP addresses, no search text, no coordinates. Tallies flush on `visibilitychange` (`hidden`) and `pagehide` (with a 10-minute safety timer) so long sessions do not split rows every minute. The tracker is off outside `localhost` and when Do Not Track or Global Privacy Control is enabled. Visitors with a content blocker may not be counted.
 
 ## Who can reach it
 
 The endpoint is public by necessity (every visitor's browser posts to it), but it is write-only:
 
 - Only `POST /e` is accepted; everything else returns 404, so nothing can be read through it.
-- Requests whose `Origin` (or, if absent, `Referer`) is not `deanchen.me` get 403.
+- Requests whose `Origin` (or, if absent, `Referer`) is not `localhost` get 403.
 - Bodies over 4 KB, more than 60 events, malformed names, or unknown kinds are dropped; one event's count is capped at 200.
 - Reading the data requires a Cloudflare API token with **Account Analytics: Read**.
 
-Like any client-side analytics, someone determined could still forge counts by replaying requests with a spoofed `Origin`. For extra protection, add a Cloudflare WAF rate-limiting rule on `stats.deanchen.me` (e.g. 30 requests / 10 s per IP).
+Like any client-side analytics, someone determined could still forge counts by replaying requests with a spoofed `Origin`. For extra protection, add a Cloudflare WAF rate-limiting rule on `stats.localhost` (e.g. 30 requests / 10 s per IP).
 
 ## Test
 
@@ -45,7 +45,7 @@ node workers/stats/test.js   # zero dependencies; also runs in CI
 ```bash
 cd workers/stats
 npx wrangler login      # once, opens the browser
-npx wrangler deploy     # creates stats.deanchen.me (Custom Domain); the dataset appears on first write
+npx wrangler deploy     # creates stats.localhost (Custom Domain); the dataset appears on first write
 ```
 
 Until the Worker is deployed the site's beacons simply fail; nothing on the page depends on them.

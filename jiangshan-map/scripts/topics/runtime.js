@@ -152,7 +152,7 @@ function loadAtlasRuntime() {
     clearTimeout,
     location: {
       search: '',
-      origin: 'https://deanchen.me',
+      origin: 'https://localhost',
       pathname: '/jiangshan-map/',
     },
   };

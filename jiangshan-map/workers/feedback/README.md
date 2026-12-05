@@ -1,6 +1,6 @@
-# feedback.deanchen.me — lightweight guestbook & errata feedback store
+# feedback.localhost — lightweight guestbook & errata feedback store
 
-A zero-dependency Cloudflare Worker + D1 (SQLite) backend for public guestbook comments (moderated before display) and private errata feedback, shared across Jiangshan Atlas (`site=jiangshan`) and `deanchen.me` blog (`site=blog`).
+A zero-dependency Cloudflare Worker + D1 (SQLite) backend for public guestbook comments (moderated before display) and private errata feedback, shared across Jiangshan Atlas (`site=jiangshan`) and `localhost` blog (`site=blog`).
 
 ## Endpoints
 
@@ -8,7 +8,7 @@ A zero-dependency Cloudflare Worker + D1 (SQLite) backend for public guestbook c
   - Public read endpoint. Returns only `kind = 'comment' AND status = 'approved'`. Never exposes private `feedback`, `contact`, `context`, or `ip_hash`.
 - `POST /messages`
   - Accepts `site`, `page`, `kind` (`comment` | `feedback`), `lang` (`zh` | `zh-tw` | `en`), `author`, `contact`, `content`, `context`, and honeypot `website`.
-  - Requires `Origin` (or fallback `Referer` origin) in `deanchen.me` allowlist. Enforces 4 KB body cap, field length bounds, and 60 s per-IP cooldown (salted SHA-256 hash). Always writes with `status = 'pending'`.
+  - Requires `Origin` (or fallback `Referer` origin) in `localhost` allowlist. Enforces 4 KB body cap, field length bounds, and 60 s per-IP cooldown (salted SHA-256 hash). Always writes with `status = 'pending'`.
 - `GET /admin`
   - Self-contained parchment moderation page (contains no data; prompts for `ADMIN_TOKEN`).
 - `GET /admin/messages`, `PATCH /admin/messages/:id`, and `DELETE /admin/messages/:id`
@@ -37,7 +37,7 @@ npx wrangler deploy
 
 ## Moderation
 
-1. **Web console**: Open `https://feedback.deanchen.me/admin` and enter `ADMIN_TOKEN`.
+1. **Web console**: Open `https://feedback.localhost/admin` and enter `ADMIN_TOKEN`.
 2. **CLI**:
    ```bash
    export FEEDBACK_ADMIN_TOKEN="your-token"

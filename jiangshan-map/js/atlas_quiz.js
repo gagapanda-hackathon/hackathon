@@ -948,12 +948,8 @@
           ? `Challenge complete! Total score <b>${q.score} / ${total}</b> — Rank: <b>${escHtml(rank)}</b>`
           : `挑战结束！总分 <b>${q.score} / ${total}</b> —— 封号：<b>「${escHtml(rank)}」</b>`;
       const againMsg = escHtml(this._formatChallengeFinishSummary());
-      const starCta = escHtml(
-        this.uiStr('quiz_star_cta', '喜欢这个小挑战？去 GitHub 点颗 ★ Star')
-      );
       this._id('challenge-verdict').innerHTML =
-        `<span class="challenge-finish-verdict"><span>${againMsg}</span>` +
-        `<a class="challenge-star-link" href="https://github.com/DeanChensj/jiangshan-map" target="_blank" rel="noopener noreferrer">${starCta}</a></span>`;
+        `<span class="challenge-finish-verdict"><span>${againMsg}</span></span>`;
       const shareBtn = this._id('act-share-quiz');
       if (shareBtn) {
         shareBtn.textContent = this.uiStr('quiz_share_btn', '生成战绩藏书票');

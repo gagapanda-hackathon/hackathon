@@ -13,7 +13,7 @@
  */
 import process from 'node:process';
 
-const BASE = (process.env.FEEDBACK_API_BASE || 'https://feedback.deanchen.me').replace(/\/+$/, '');
+const BASE = (process.env.FEEDBACK_API_BASE || 'https://feedback.localhost').replace(/\/+$/, '');
 const TOKEN = process.env.FEEDBACK_ADMIN_TOKEN || '';
 
 function usage() {

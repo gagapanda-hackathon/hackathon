@@ -542,17 +542,17 @@ async function runCoreDataSuite(ctx) {
   assert(fs.existsSync(path.join(ROOT, 'sitemap.xml')), 'Missing sitemap.xml at repository root');
   assert(fs.existsSync(path.join(ROOT, 'robots.txt')), 'Missing robots.txt at repository root');
   assert(
-    indexHtml.includes('href="https://deanchen.me/jiangshan-map/"') &&
+    indexHtml.includes('href="./"') &&
       indexHtml.includes('"@type": "FAQPage"') &&
-      sitemapXml.includes('<loc>https://deanchen.me/jiangshan-map/</loc>') &&
+      sitemapXml.includes('<loc>./</loc>') &&
       robotsTxt.includes('User-agent: Baiduspider') &&
       robotsTxt.includes('User-agent: Bytespider') &&
-      robotsTxt.includes('Sitemap: https://deanchen.me/jiangshan-map/sitemap.xml') &&
-      !indexHtml.toLowerCase().includes('deanchensj.github.io') &&
-      !sitemapXml.toLowerCase().includes('deanchensj.github.io') &&
-      !robotsTxt.toLowerCase().includes('deanchensj.github.io') &&
-      !appCode.toLowerCase().includes('deanchensj.github.io'),
-    'SEO/GEO files (index.html, sitemap.xml, robots.txt, app.js) must canonicalize to https://deanchen.me/jiangshan-map/ and allow Baiduspider/Bytespider'
+      robotsTxt.includes('Sitemap: ./sitemap.xml') &&
+      !indexHtml.toLowerCase().includes('legacy-mirror\.invalid') &&
+      !sitemapXml.toLowerCase().includes('legacy-mirror\.invalid') &&
+      !robotsTxt.toLowerCase().includes('legacy-mirror\.invalid') &&
+      !appCode.toLowerCase().includes('legacy-mirror\.invalid'),
+    'SEO/GEO files (index.html, sitemap.xml, robots.txt, app.js) must canonicalize to ./ and allow Baiduspider/Bytespider'
   );
   const generatedTopicMap = new Map(
     generateAllOutputs().allTopicPages.map((p) => [p.filename, p.html])
@@ -590,7 +590,7 @@ async function runCoreDataSuite(ctx) {
   for (const tf of expectedTopicFiles) {
     const tfHtml = generatedTopicMap.get(tf);
     assert(typeof tfHtml === 'string' && tfHtml.length > 0, `Missing static SEO topic page: topics/${tf}`);
-    const expectedCanon = `https://deanchen.me/jiangshan-map/topics/${tf}`;
+    const expectedCanon = `./topics/${tf}`;
     assert(
       tfHtml.includes(`rel="canonical" href="${expectedCanon}"`) &&
         tfHtml.includes('application/ld+json') &&
@@ -600,7 +600,7 @@ async function runCoreDataSuite(ctx) {
           tf === 'about.html' ||
           tf === 'about-en.html' ||
           tfHtml.includes('../?embed=1&')) &&
-        !tfHtml.toLowerCase().includes('deanchensj.github.io') &&
+        !tfHtml.toLowerCase().includes('legacy-mirror\.invalid') &&
         !tfHtml.includes('undefined') &&
         !tfHtml.includes('NaN') &&
         !/\b(zhanguo|xihan|donghan|sanguo|xijin|dongjin|nanbei|wudai|beisong|nansong|roc|prc)\s+Historical/i.test(tfHtml) &&

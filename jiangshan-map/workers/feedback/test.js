@@ -180,7 +180,7 @@ const env = {
 
 function call(path, { method = 'GET', headers = {}, body } = {}, customEnv = env, ctx = undefined) {
   return worker.fetch(
-    new Request('https://feedback.deanchen.me' + path, {
+    new Request('https://feedback.localhost' + path, {
       method,
       headers,
       body: body !== undefined ? (typeof body === 'string' ? body : JSON.stringify(body)) : undefined,
@@ -207,10 +207,10 @@ function call(path, { method = 'GET', headers = {}, body } = {}, customEnv = env
 {
   const okOpt = await call('/messages', {
     method: 'OPTIONS',
-    headers: { Origin: 'https://deanchen.me' },
+    headers: { Origin: 'https://localhost' },
   });
   assert.strictEqual(okOpt.status, 204);
-  assert.strictEqual(okOpt.headers.get('Access-Control-Allow-Origin'), 'https://deanchen.me');
+  assert.strictEqual(okOpt.headers.get('Access-Control-Allow-Origin'), 'https://localhost');
 
   const badOpt = await call('/messages', {
     method: 'OPTIONS',
@@ -230,28 +230,28 @@ function call(path, { method = 'GET', headers = {}, body } = {}, customEnv = env
 
   const oversized = await call('/messages', {
     method: 'POST',
-    headers: { Origin: 'https://deanchen.me', 'Content-Type': 'application/json' },
+    headers: { Origin: 'https://localhost', 'Content-Type': 'application/json' },
     body: 'x'.repeat(5000),
   });
   assert.strictEqual(oversized.status, 413);
 
   const tooShort = await call('/messages', {
     method: 'POST',
-    headers: { Origin: 'https://deanchen.me', 'Content-Type': 'application/json' },
+    headers: { Origin: 'https://localhost', 'Content-Type': 'application/json' },
     body: { content: 'a' },
   });
   assert.strictEqual(tooShort.status, 400);
 
   const badLang = await call('/messages', {
     method: 'POST',
-    headers: { Origin: 'https://deanchen.me', 'Content-Type': 'application/json' },
+    headers: { Origin: 'https://localhost', 'Content-Type': 'application/json' },
     body: { lang: 'fr', content: 'Bonjour!' },
   });
   assert.strictEqual(badLang.status, 400);
 
   const honeypot = await call('/messages', {
     method: 'POST',
-    headers: { Origin: 'https://deanchen.me', 'Content-Type': 'application/json' },
+    headers: { Origin: 'https://localhost', 'Content-Type': 'application/json' },
     body: { content: 'spam message', website: 'https://spam.example' },
   });
   assert.strictEqual(honeypot.status, 201);
@@ -264,7 +264,7 @@ function call(path, { method = 'GET', headers = {}, body } = {}, customEnv = env
   const post1 = await call('/messages', {
     method: 'POST',
     headers: {
-      Origin: 'https://deanchen.me',
+      Origin: 'https://localhost',
       'CF-Connecting-IP': '1.2.3.4',
       'Content-Type': 'application/json',
     },
@@ -286,7 +286,7 @@ function call(path, { method = 'GET', headers = {}, body } = {}, customEnv = env
   const rateLimited = await call('/messages', {
     method: 'POST',
     headers: {
-      Origin: 'https://deanchen.me',
+      Origin: 'https://localhost',
       'CF-Connecting-IP': '1.2.3.4',
       'Content-Type': 'application/json',
     },
@@ -298,7 +298,7 @@ function call(path, { method = 'GET', headers = {}, body } = {}, customEnv = env
   const post2 = await call('/messages', {
     method: 'POST',
     headers: {
-      Origin: 'https://deanchen.me',
+      Origin: 'https://localhost',
       'CF-Connecting-IP': '5.6.7.8',
       'Content-Type': 'application/json',
     },
@@ -316,7 +316,7 @@ function call(path, { method = 'GET', headers = {}, body } = {}, customEnv = env
   const post3 = await call('/messages', {
     method: 'POST',
     headers: {
-      Referer: 'https://deanchen.me/jiangshan-map/?year=741',
+      Referer: './?year=741',
       'CF-Connecting-IP': '9.9.9.9',
       'Content-Type': 'application/json',
     },
@@ -335,7 +335,7 @@ function call(path, { method = 'GET', headers = {}, body } = {}, customEnv = env
   const post4 = await call('/messages', {
     method: 'POST',
     headers: {
-      Origin: 'https://deanchen.me',
+      Origin: 'https://localhost',
       'CF-Connecting-IP': '10.0.0.1',
       'Content-Type': 'application/json',
     },
@@ -435,10 +435,10 @@ function call(path, { method = 'GET', headers = {}, body } = {}, customEnv = env
 // 7. Public GET returns approved jiangshan comments with pagination & strict field projection
 {
   const page1Res = await call('/messages?site=jiangshan&page=guestbook&limit=1', {
-    headers: { Origin: 'https://deanchen.me' },
+    headers: { Origin: 'https://localhost' },
   });
   assert.strictEqual(page1Res.status, 200);
-  assert.strictEqual(page1Res.headers.get('Access-Control-Allow-Origin'), 'https://deanchen.me');
+  assert.strictEqual(page1Res.headers.get('Access-Control-Allow-Origin'), 'https://localhost');
   const page1 = await page1Res.json();
   assert.strictEqual(page1.hasMore, true);
   assert.strictEqual(page1.items.length, 1);
@@ -470,14 +470,14 @@ function call(path, { method = 'GET', headers = {}, body } = {}, customEnv = env
       ...env,
       NOTIFY_WEBHOOK_URL: 'https://hooks.example/notify',
       RESEND_API_KEY: 're_test_123',
-      NOTIFY_EMAIL_TO: 'deancsj@gmail.com',
+      NOTIFY_EMAIL_TO: '',
     };
     const res = await call(
       '/messages',
       {
         method: 'POST',
         headers: {
-          Origin: 'https://deanchen.me',
+          Origin: 'https://localhost',
           'CF-Connecting-IP': '11.22.33.44',
           'Content-Type': 'application/json',
         },
@@ -491,7 +491,7 @@ function call(path, { method = 'GET', headers = {}, body } = {}, customEnv = env
     assert.strictEqual(notified.length, 2);
     assert.strictEqual(notified[0].url, 'https://hooks.example/notify');
     assert.strictEqual(notified[1].url, 'https://api.resend.com/emails');
-    assert.deepStrictEqual(notified[1].body.to, ['deancsj@gmail.com']);
+    assert.deepStrictEqual(notified[1].body.to, ['']);
   } finally {
     globalThis.fetch = origFetch;
   }

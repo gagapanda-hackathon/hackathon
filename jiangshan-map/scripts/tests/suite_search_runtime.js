@@ -675,7 +675,7 @@ async function runSearchRuntimeSuite(ctx) {
           const guardSandbox = {
             URLSearchParams,
             navigator: { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 MicroMessenger/8.0.42 NetType/WIFI Language/zh_CN' },
-            location: { hostname: 'deanchen.me', protocol: 'https:', origin: 'https://deanchen.me', pathname: '/jiangshan-map/', search: '' },
+            location: { hostname: 'localhost', protocol: 'https:', origin: 'https://localhost', pathname: '/jiangshan-map/', search: '' },
             document: {
               referrer: '',
               body: null,
@@ -703,7 +703,7 @@ async function runSearchRuntimeSuite(ctx) {
           const baseEnv = {
             ua: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1',
             referrer: '',
-            hostname: 'deanchen.me',
+            hostname: 'localhost',
             protocol: 'https:',
             search: '',
             inIframe: false,
@@ -727,14 +727,14 @@ async function runSearchRuntimeSuite(ctx) {
           assert.strictEqual(
             guard.detectWrapperContext({ ...baseEnv, inIframe: true, sameOriginTop: true }),
             null,
-            'Same-origin iframe (e.g. topics/*.html or deanchen.me blog) must be allowed'
+            'Same-origin iframe (e.g. topics/*.html or localhost blog) must be allowed'
           );
           assert.strictEqual(
             guard.detectWrapperContext({ ...baseEnv, inIframe: true, sameOriginTop: false, search: '?embed=1&year=1104' }),
             null,
             'Official cross-origin ?embed=1 iframe must be allowed'
           );
-          for (const okHost of ['deanchen.me', 'www.deanchen.me', 'localhost', '127.0.0.1', '[::1]']) {
+          for (const okHost of ['localhost', 'www.localhost', 'localhost', '127.0.0.1', '[::1]']) {
             assert.strictEqual(
               guard.detectWrapperContext({ ...baseEnv, hostname: okHost }),
               null,
@@ -803,12 +803,12 @@ async function runSearchRuntimeSuite(ctx) {
           // Canonical URL builder strips embed params while preserving deep-link state
           assert.strictEqual(
             guard.buildOfficialUrl('?embed=1&year=741&from=618&to=907&lock=1&autoplay=1'),
-            'https://deanchen.me/jiangshan-map/?year=741',
+            './?year=741',
             'buildOfficialUrl must point to official origin and strip embed params'
           );
           assert.strictEqual(
             guard.buildOfficialUrl(''),
-            'https://deanchen.me/jiangshan-map/',
+            './',
             'buildOfficialUrl with empty search must return canonical root URL'
           );
 
@@ -842,7 +842,7 @@ async function runSearchRuntimeSuite(ctx) {
           mirrorSandbox.__ATLAS_MIXINS[0](FakeCtrl);
           assert.strictEqual(
             new FakeCtrl()._embedOpenUrl(),
-            'https://deanchen.me/jiangshan-map/?year=1104&trace=101.778,36.617',
+            './?year=1104&trace=101.778,36.617',
             'Mirror mixin must rewrite embed open-link back to official origin'
           );
         }
@@ -4650,7 +4650,7 @@ async function runSearchRuntimeSuite(ctx) {
       'atlas_track.js must load with defer so it stays out of the first-paint budget'
     );
 
-    const bootTracker = ({ hostname = 'deanchen.me', search = '', doNotTrack = null } = {}) => {
+    const bootTracker = ({ hostname = 'localhost', search = '', doNotTrack = null } = {}) => {
       const listeners = { window: {}, document: {} };
       const on = (bag) => (type, fn) => (bag[type] = bag[type] || []).push(fn);
       const fire = (bag, type, ev) => (bag[type] || []).forEach((fn) => fn(ev));
@@ -4913,7 +4913,7 @@ async function runSearchRuntimeSuite(ctx) {
       'atlas_track.js must count each feature once per open and each named control once per click'
     );
     assert.strictEqual(t.beacons.length, 1, 'One page view sends one beacon per flush');
-    assert.strictEqual(t.beacons[0].url, 'https://stats.deanchen.me/e');
+    assert.strictEqual(t.beacons[0].url, 'https://stats.localhost/e');
     assert.deepStrictEqual(
       { v: t.beacons[0].body.v, l: t.beacons[0].body.l, w: t.beacons[0].body.w },
       { v: 1, l: 'en', w: 'd' }
@@ -5253,7 +5253,7 @@ async function runSearchRuntimeSuite(ctx) {
         URLSearchParams,
         setTimeout,
         clearTimeout,
-        location: { origin: 'https://deanchen.me', pathname: '/jiangshan-map/', search: searchStr, hash: '' },
+        location: { origin: 'https://localhost', pathname: '/jiangshan-map/', search: searchStr, hash: '' },
         navigator: hasModelContext
           ? {
               userAgent,
@@ -5397,7 +5397,7 @@ async function runSearchRuntimeSuite(ctx) {
           querySelectorAll: () => [],
           addEventListener: () => {},
         },
-        location: { origin: 'https://deanchen.me', pathname: '/jiangshan-map/', search: '', hash: '' },
+        location: { origin: 'https://localhost', pathname: '/jiangshan-map/', search: '', hash: '' },
         navigator: hasModelContext
           ? {
               userAgent: 'Mozilla/5.0',

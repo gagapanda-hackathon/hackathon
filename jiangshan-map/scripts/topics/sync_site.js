@@ -20,7 +20,7 @@ function computeSitemapXml(
 
   // Remove any previously injected /topics/ URLs so this helper is idempotent
   const cleanedXml = existingXml.replace(
-    /\s*<url>\s*<loc>https:\/\/deanchen\.me\/jiangshan-map\/topics\/[^<]*<\/loc>[\s\S]*?<\/url>/g,
+    /\s*<url>\s*<loc>[^<]*\/topics\/[^<]*<\/loc>[\s\S]*?<\/url>/g,
     ''
   );
 

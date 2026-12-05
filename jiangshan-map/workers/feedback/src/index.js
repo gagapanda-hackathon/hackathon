@@ -13,10 +13,10 @@
 import { ADMIN_HTML } from './admin_html.js';
 
 const BASE_ALLOWED_ORIGINS = [
-  'https://deanchen.me',
-  'http://deanchen.me',
-  'https://www.deanchen.me',
-  'http://www.deanchen.me',
+  'https://localhost',
+  'https://localhost',
+  'https://localhost',
+  'https://localhost',
 ];
 
 const SITES = new Set(['jiangshan', 'blog']);
@@ -133,7 +133,7 @@ async function notifyNewMessage(env, record) {
     record.context ? `视图上下文: ${record.context}` : '',
     record.contact ? `联系方式: ${record.contact}` : '',
     `内容:\n${record.content}`,
-    `审核地址: https://feedback.deanchen.me/admin`,
+    `审核地址: https://feedback.localhost/admin`,
   ].filter(Boolean);
   const textBody = summaryLines.join('\n');
 
@@ -172,7 +172,7 @@ async function notifyNewMessage(env, record) {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          from: env.NOTIFY_EMAIL_FROM || 'feedback@deanchen.me',
+          from: env.NOTIFY_EMAIL_FROM || 'feedback@localhost',
           to: [env.NOTIFY_EMAIL_TO],
           subject: `[江山时序] 新${kindLabel} #${record.id} - ${record.author || '匿名访客'}`,
           text: textBody,

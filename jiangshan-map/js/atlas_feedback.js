@@ -6,9 +6,9 @@
 (function () {
   'use strict';
 
-  const DEFAULT_API = 'https://feedback.deanchen.me';
-  const CONTACT_EMAIL = 'deancsj@gmail.com';
-  const GITHUB_ISSUES_URL = 'https://github.com/DeanChensj/jiangshan-map/issues';
+  const DEFAULT_API = 'https://feedback.localhost';
+  const CONTACT_EMAIL = '';
+  const GITHUB_ISSUES_URL = 'https://github.com//jiangshan-map/issues';
   const PAGE_SIZE = 20;
 
   function apiBase() {

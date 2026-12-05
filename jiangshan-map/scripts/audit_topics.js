@@ -190,7 +190,7 @@ function auditAllTopics(outputs = generateAllOutputs()) {
     if (html.includes('undefined')) fail(f, 'Contains literal "undefined"');
     if (/\bNaN\b/.test(html)) fail(f, 'Contains literal "NaN"');
     if (html.includes('[object Object]')) fail(f, 'Contains "[object Object]"');
-    if (html.toLowerCase().includes('deanchensj.github.io')) fail(f, 'Contains legacy github.io URL');
+    if (html.toLowerCase().includes('legacy-mirror\.invalid')) fail(f, 'Contains legacy github.io URL');
 
     // Empty tbody check & duplicate first/last column URL check
     const extractFirstHref = (cellHtml) => {

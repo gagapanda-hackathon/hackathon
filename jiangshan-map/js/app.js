@@ -2397,13 +2397,6 @@
           }
         });
       }
-      const ghBtn = this._id('act-github-star');
-      if (ghBtn) {
-        ghBtn.title =
-          this.locale === 'en'
-            ? 'Star DeanChensj/jiangshan-map on GitHub'
-            : this._zh('在 GitHub 上为「江山时序」点亮 Star');
-      }
       const moreBtn = this._id('act-more-menu');
       if (moreBtn) {
         const moreLbl =
@@ -2427,14 +2420,12 @@
             : 'topics/about.html';
       const guideLink = this._id('lnk-more-guide');
       if (guideLink) guideLink.href = aboutHrefBase;
-      setMoreCopy('lbl-more-story', 'Making-Of Essay', '创作手记 · 幕后故事');
-      setMoreCopy('sub-more-story', 'From textbook maps to Jiangshan (ZH)', '从课本插图到开源历史地图');
-      setMoreCopy('lbl-more-about', 'Author Blog', '作者博客 · 更多作品');
-      setMoreCopy('sub-more-about', 'More projects · deanchen.me', 'deanchen.me');
+      setMoreCopy('lbl-more-story', 'Data & Sources', '数据来源与授权');
+      setMoreCopy('sub-more-story', 'Provenance · licensing', '史料出处 · 图层授权');
+      setMoreCopy('lbl-more-about', 'Project Info', '项目说明');
+      setMoreCopy('sub-more-about', 'Version & build', '版本与构建信息');
       setMoreCopy('lbl-more-contact', 'Guestbook & Errata', '访客留言 · 史料勘误');
       setMoreCopy('sub-more-contact', 'Public notes · Report errors', '留言交流 · 纠错与建议反馈');
-      setMoreCopy('lbl-more-github', 'GitHub Repository', 'GitHub 开源仓库');
-      setMoreCopy('sub-more-github', 'DeanChensj/jiangshan-map · ★ Star', 'DeanChensj/jiangshan-map · ★ Star');
       if (typeof this._updateFeedbackUi === 'function') this._updateFeedbackUi();
       this._syncAnnotateTriggerUi();
       if (typeof this._updateAnnotateUi === 'function') this._updateAnnotateUi();
@@ -6568,7 +6559,10 @@
     // ---------------- Chronicle Sidebar ----------------
     _syncDocumentSeoMeta() {
       if (typeof document === 'undefined') return;
-      const baseSiteUrl = 'https://deanchen.me/jiangshan-map/';
+      const baseSiteUrl =
+        typeof location !== 'undefined' && location.origin && location.origin !== 'null'
+          ? `${location.origin}${location.pathname}`
+          : './';
       const isEn = this.locale === 'en';
       const cur = this.dynasties && this.dynasties[this.dynastyIdx];
       let pageTitle = isEn
@@ -6645,7 +6639,10 @@
         'aria-label',
         'Historical Dynasties, Person Chronicles & Strategic Passes Directory'
       );
-      const baseSiteUrl = 'https://deanchen.me/jiangshan-map/';
+      const baseSiteUrl =
+        typeof location !== 'undefined' && location.origin && location.origin !== 'null'
+          ? `${location.origin}${location.pathname}`
+          : './';
       const dynItems = (this.dynasties || [])
         .map((d) => {
           const dName = this.dynastyName(d);

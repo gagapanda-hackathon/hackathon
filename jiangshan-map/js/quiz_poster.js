@@ -8,7 +8,17 @@
 
   const POSTER_W = 750;
   const POSTER_H = 1000;
-  const SHARE_URL_DISPLAY = 'deanchen.me/jiangshan-map/?quiz=locate';
+  // Resolved at runtime so the poster always shows the real deployed address.
+  function shareUrlText() {
+    try {
+      if (typeof location !== 'undefined' && location.origin && location.origin !== 'null') {
+        const host = location.host || '';
+        const path = location.pathname || '/';
+        return `${host}${path}?quiz=locate`;
+      }
+    } catch (e) {}
+    return '?quiz=locate';
+  }
   const TERRAIN_ASSET_PATH = 'assets/terrain_relief_mobile.webp';
   const POSTER_RIVER_NAMES = new Set([
     'Jinsha',
@@ -17,40 +27,6 @@
     'Yangtze Estuary',
     'Huang',
   ]);
-
-  // ISO-18004 Version 3-L (29x29) encoding https://deanchen.me/jiangshan-map/?quiz=locate
-  const QR_MATRIX = [
-    '11111110010010010011001111111',
-    '10000010001111111101101000001',
-    '10111010111010001000101011101',
-    '10111010011100111010001011101',
-    '10111010001001110111001011101',
-    '10000010010001011011001000001',
-    '11111110101010101010101111111',
-    '00000000111011101100000000000',
-    '11101111101101010101111000100',
-    '11101100101100100100111001001',
-    '11011010110001100100001000111',
-    '00011000000101001110101010010',
-    '00001110000011111101111001011',
-    '10110100100110100110011001001',
-    '01101010010110001110000111011',
-    '01101001011011110111110101010',
-    '11001011010111000100111001011',
-    '01001101000100001000111001101',
-    '10011111001000000010011110011',
-    '01111000011111010101100001010',
-    '10111011000011001101111110000',
-    '00000000011010001101100010111',
-    '11111110100011000011101011011',
-    '10000010101111111110100011011',
-    '10111010101001011100111110010',
-    '10111010000011001001100110111',
-    '10111010101001100101000111001',
-    '10000010100101111101101100010',
-    '11111110110011011110100110011',
-  ];
-
   // 46-point RDP-simplified outer ring of 蒙古人民共和国 from s_roc_d so the poster
   // renders the exact northern Halaha silhouette immediately without downloading roc.js (227 KB).
   const FALLBACK_MONGOLIA_RING = [
@@ -989,29 +965,7 @@
 
     ctx.fillStyle = '#8d847a';
     ctx.font = `500 12.5px ${MONO}`;
-    ctx.fillText(SHARE_URL_DISPLAY, 48, divY + 104);
-
-    const qx = 601;
-    const qy = divY + 18;
-    const qs = 101;
-    const cell = 3;
-    const qPad = 7;
-    ctx.fillStyle = '#fffdf8';
-    roundRectPath(ctx, qx, qy, qs, qs, 7);
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(43,38,34,0.12)';
-    ctx.lineWidth = 1;
-    ctx.stroke();
-
-    ctx.fillStyle = '#2b2622';
-    for (let r = 0; r < QR_MATRIX.length; r++) {
-      const rowStr = QR_MATRIX[r];
-      for (let c = 0; c < rowStr.length; c++) {
-        if (rowStr[c] === '1') {
-          ctx.fillRect(qx + qPad + c * cell, qy + qPad + r * cell, cell, cell);
-        }
-      }
-    }
+    ctx.fillText(shareUrlText(), 48, divY + 104);
   }
 
   function paintCanvas(canvas, ctrl, data, includeTerrain) {

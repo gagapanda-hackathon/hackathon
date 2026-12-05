@@ -38,7 +38,7 @@
 │   ├── atlas_snapshots.js   # 由 data/atlas/ 生成：拓扑去重与 VLQ 无损增量编码的历史疆域/州道多边形数据（按需惰性加载与解码）
 │   ├── china_geo_data.js    # VLQ 增量编码的现代省级行政区划轮廓参照层（「现代省界」图层），以及其下的水系、湖泊与古海湾掩膜（HYDRO_DATA）
 │   └── i18n_dict.js         # 中英双语词典与历史专有名词对照表
-├── workers/stats/           # stats.deanchen.me 背后的 Cloudflare Worker：只写入口，把点击计数存入 Workers Analytics Engine
+├── workers/stats/           # stats.localhost 背后的 Cloudflare Worker：只写入口，把点击计数存入 Workers Analytics Engine
 ├── skills/
 │   └── jiangshan-atlas/     # Agent Skill 技能定义（SKILL.md）与零依赖 CLI 截图/查询脚本（scripts/jiangshan.py）
 └── scripts/
@@ -60,7 +60,7 @@
 1. **克隆仓库并启动本地预览**：
    本项目采用纯原生 ES6 + SVG 构建，无需安装任何 npm 依赖即可直接运行：
    ```bash
-   git clone https://github.com/DeanChensj/jiangshan-map.git
+   git clone https://github.com//jiangshan-map.git
    cd jiangshan-map
    python3 -m http.server 8000
    ```
