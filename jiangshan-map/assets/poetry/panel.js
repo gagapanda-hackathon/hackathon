@@ -638,6 +638,7 @@
     status = newTag('p', '', 'po-status');
     status.setAttribute('role', 'status');
     const templateBar = group(button('杜甫 · 归程', () => loadTemplate('dufu')), button('苏轼 · 赤壁', () => loadTemplate('sushi')));
+    templateBar.classList.add('po-templates');
     const file = newTag('input');
     file.type = 'file';
     file.accept = '.json,application/json';

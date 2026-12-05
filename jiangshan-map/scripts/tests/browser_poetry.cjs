@@ -17,6 +17,7 @@ async function main() {
       await until('document.querySelector("#atlas-poetry h3")?.innerText === "闻官军收河南河北"');
       assert.equal(await evaluate('document.querySelector("#act-poetry").parentElement.className'), 'control-strip');
       assert.equal(await evaluate('Boolean(document.querySelector("#act-tutor"))'), true);
+      assert.equal(await evaluate('getComputedStyle(document.querySelector("#atlas-poetry input[type=file]")).display'), 'none');
       await click('document.querySelector(".po-verse")');
       assert.match(await evaluate('document.querySelector("#po-line-help").innerText'), /捷报|收复蓟北/);
       await click('document.querySelector("[data-view=class]:is(button)")');
@@ -32,9 +33,11 @@ async function main() {
       await until('atlasApp.year === 763 && document.querySelector(".po-status").textContent.includes("展开路线")');
       assert.ok(await evaluate('document.querySelectorAll("#atlas-svg path").length > 100'));
       await click('document.querySelector("[data-view=present]:is(button)")');
+      assert.equal(await evaluate('getComputedStyle(document.querySelector(".po-templates")).display'), 'none');
       await click('[...document.querySelectorAll(".po-present-controls button")].find(e => e.textContent === "下一站")');
       await until('document.querySelector(".po-status").textContent.includes("巴峡")');
 
+      await click('document.querySelector("[data-view=read]:is(button)")');
       await click('[...document.querySelectorAll("#atlas-poetry button")].find(e => e.textContent === "苏轼 · 赤壁")');
       await click('document.querySelectorAll(".po-place > button[aria-pressed]")[1]');
       await until('atlasApp.year === 208 && document.querySelector(".po-status").textContent.includes("定位至")');

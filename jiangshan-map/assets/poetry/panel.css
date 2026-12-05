@@ -19,7 +19,7 @@
   font: 15px/1.55 "Noto Sans SC", "Microsoft YaHei", sans-serif;
 }
 
-#atlas-poetry[hidden] { display: none; }
+#atlas-poetry[hidden], #atlas-poetry [hidden] { display: none; }
 #atlas-poetry :where(h2, h3, h4, p) { margin: 0; }
 #atlas-poetry :where(a) { color: var(--po-red); text-underline-offset: 3px; }
 #atlas-poetry :where(summary) { cursor: pointer; font-weight: 700; }
@@ -147,6 +147,8 @@
 #atlas-poetry .po-selection { color: var(--po-muted); }
 #atlas-poetry[data-view="present"] { width: min(500px, calc(100vw - 28px)); font-size: 17px; }
 #atlas-poetry[data-view="present"] .po-verse { font-size: 21px; }
+#atlas-poetry[data-view="present"] :is(.po-templates, .po-input) { display: none; }
+#atlas-poetry[data-view="present"] .po-present-controls { order: -1; }
 
 @media (max-width: 720px) {
   #atlas-poetry, #atlas-poetry[data-view="present"] {
