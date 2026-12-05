@@ -8,7 +8,7 @@
 
 [**立即在线把玩 → ./**](./)
 
-*作者自述：[从历史课本里的插图，到 GitHub 1k star：「江山时序」背后的故事](https://localhost/history/atlas/2026/10/25/jiangshan-map-story.html)*
+*作者自述：[从历史课本里的插图，到 GitHub 1k star：「江山时序」背后的故事](https://example.com/history/atlas/2026/10/25/jiangshan-map-story.html)*
 
 <p align="center">
   

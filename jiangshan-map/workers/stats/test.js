@@ -18,7 +18,7 @@ const BATCH = {
   ],
 };
 
-function post({ path = '/e', method = 'POST', headers = { Origin: 'https://localhost' }, body = JSON.stringify(BATCH) } = {}) {
+function post({ path = '/e', method = 'POST', headers = { Origin: 'https://example.com' }, body = JSON.stringify(BATCH) } = {}) {
   return worker.fetch(
     new Request('https://stats.localhost' + path, {
       method,
@@ -39,12 +39,12 @@ assert.deepStrictEqual(points[0], {
 assert.deepStrictEqual(points[2].doubles, [200], 'one event is capped at 200');
 
 points.length = 0;
-assert.strictEqual((await post({ headers: { Referer: 'http://./?year=741' } })).status, 204);
+assert.strictEqual((await post({ headers: { Referer: './?year=741' } })).status, 204);
 assert.strictEqual(points.length, 3, 'a missing Origin falls back to the Referer origin');
 
 points.length = 0;
 assert.strictEqual((await post({ headers: { Origin: 'https://evil.example' } })).status, 403);
-assert.strictEqual((await post({ headers: { Origin: 'https://evil.example', Referer: 'https://localhost/' } })).status, 403);
+assert.strictEqual((await post({ headers: { Origin: 'https://evil.example', Referer: 'https://example.com/' } })).status, 403);
 assert.strictEqual((await post({ headers: {} })).status, 403);
 assert.strictEqual((await post({ method: 'GET' })).status, 404);
 assert.strictEqual((await post({ path: '/' })).status, 404);

@@ -13,10 +13,11 @@
 import { ADMIN_HTML } from './admin_html.js';
 
 const BASE_ALLOWED_ORIGINS = [
-  'https://localhost',
-  'https://localhost',
-  'https://localhost',
-  'https://localhost',
+  'https://example.com',
+  'https://www.example.com',
+  'https://feedback.example.com',
+  'http://localhost:8000',
+  'http://127.0.0.1:8000',
 ];
 
 const SITES = new Set(['jiangshan', 'blog']);

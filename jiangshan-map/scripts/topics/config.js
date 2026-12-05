@@ -10,7 +10,9 @@ const TOPICS_DIR = path.join(ROOT, 'topics');
 const TOPICS_ASSETS_DIR = path.join(TOPICS_DIR, 'assets');
 const DATA_TOPICS_DIR = path.join(ROOT, 'data', 'topics');
 const SOURCES_DIR = path.join(ROOT, 'data', 'sources');
-const BASE_URL = 'https://.';
+// Absolute origin used for canonical URLs and social previews in generated topic pages.
+// Replace with the real deployment origin (e.g. https://your-domain.example) before publishing.
+const BASE_URL = 'https://example.com';
 const LASTMOD = '2026-11-18';
 const PERSON_MONOG_MIN_EVENTS = 5;
 

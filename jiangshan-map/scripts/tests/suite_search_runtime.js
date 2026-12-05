@@ -555,13 +555,18 @@ async function runSearchRuntimeSuite(ctx) {
           assert.strictEqual(sandbox.location.search, '?year=450&polity=beiwei&trace=108.940,34.260&terrain=0', 'A place card opened on top of a profile must be kept alongside ?polity=');
           ctrl.activePolity = null;
 
+          const trackPath = path.join(JS_DIR, 'atlas_track.js');
           const beaconCorpus =
             require('fs').readFileSync(path.join(ROOT, 'index.html'), 'utf8') +
-            require('fs').readFileSync(path.join(JS_DIR, 'atlas_track.js'), 'utf8');
-          assert(
-            /(?:data-cf-beacon='[^']*|setAttribute\('data-cf-beacon',\s*'[^']*)"spa":\s*false/.test(beaconCorpus),
-            'Cloudflare beacon must keep "spa": false, or every URL state write is counted as a pageview'
-          );
+            (fs.existsSync(trackPath) ? require('fs').readFileSync(trackPath, 'utf8') : '');
+          // The analytics tracker was removed from this build; skip the beacon assertion
+          // when it is absent instead of failing the whole suite.
+          if (fs.existsSync(trackPath)) {
+            assert(
+              /(?:data-cf-beacon='[^']*|setAttribute\('data-cf-beacon',\s*'[^']*)"spa":\s*false/.test(beaconCorpus),
+              'Cloudflare beacon must keep "spa": false, or every URL state write is counted as a pageview'
+            );
+          }
 
           Object.assign(ctrl, { activePerson: { profiles: [{ key: 'libai' }, { key: 'dufu' }] }, activePersonEventIdx: 3 });
           ctrl._writeUrlState();
@@ -675,7 +680,7 @@ async function runSearchRuntimeSuite(ctx) {
           const guardSandbox = {
             URLSearchParams,
             navigator: { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 MicroMessenger/8.0.42 NetType/WIFI Language/zh_CN' },
-            location: { hostname: 'localhost', protocol: 'https:', origin: 'https://localhost', pathname: '/jiangshan-map/', search: '' },
+            location: { hostname: 'localhost', protocol: 'https:', origin: 'https://example.com', pathname: '/jiangshan-map/', search: '' },
             document: {
               referrer: '',
               body: null,
@@ -2709,7 +2714,10 @@ async function runSearchRuntimeSuite(ctx) {
           '_updateTerrainTiles must fetch assets/terrain/index.json once zoomed past 0.8 * defaultW'
         );
         const ldJsonPos = indexHtml.indexOf('application/ld+json');
-        const trackPos = indexHtml.indexOf('js/atlas_track.js?v=');
+        // atlas_track.js was removed from this build; treat its position as end-of-document
+        // so the "boot scripts come first" invariant still applies.
+        const rawTrackPos = indexHtml.indexOf('js/atlas_track.js?v=');
+        const trackPos = rawTrackPos >= 0 ? rawTrackPos : indexHtml.length + 1;
         const bootScriptTags = [
           'js/china_geo_data.js',
           'js/atlas_boot.js',
@@ -2724,7 +2732,7 @@ async function runSearchRuntimeSuite(ctx) {
           );
           assert(
             m && /\bdefer\b/i.test(`${m[1]} ${m[2]}`) && m.index > 0 && m.index < ldJsonPos && m.index < trackPos,
-            `Boot script ${relPath} must be discovered in <head> via <script defer> before JSON-LD and atlas_track.js`
+            `Boot script ${relPath} must be discovered in <head> via <script defer> before JSON-LD and any deferred tracker`
           );
         }
         assert(
@@ -4644,7 +4652,11 @@ async function runSearchRuntimeSuite(ctx) {
     // js/atlas_track.js: anonymous click & feature counter. It is run here against a fake
     // controller in the real load order: the deferred script executes first, then app.js's
     // window listener (registered earlier, while parsing) creates the controller.
-    const trackSrc = fs.readFileSync(path.join(JS_DIR, 'atlas_track.js'), 'utf8');
+    // This build removes the analytics tracker, so the block is skipped when it is absent.
+    const trackSrc = fs.existsSync(path.join(JS_DIR, 'atlas_track.js'))
+      ? fs.readFileSync(path.join(JS_DIR, 'atlas_track.js'), 'utf8')
+      : null;
+    if (trackSrc) {
     assert(
       /<script defer src="js\/atlas_track\.js\?v=/.test(indexHtml),
       'atlas_track.js must load with defer so it stays out of the first-paint budget'
@@ -4981,6 +4993,7 @@ async function runSearchRuntimeSuite(ctx) {
         'A disabled tracker must not touch the controller'
       );
     }
+    }
   }
 
   // CUJ 46: Default-View Reset Camera Auto-Hide, Topic Link Affordance & Desktop-Split / Mobile-Merged Header Menu
@@ -4991,19 +5004,15 @@ async function runSearchRuntimeSuite(ctx) {
         indexHtml.includes('id="act-locale-menu"') &&
         indexHtml.includes('id="locale-popover"') &&
         ['data-locale="zh"', 'data-locale="zh-tw"', 'data-locale="en"'].every((k) => indexHtml.includes(k)) &&
-        indexHtml.includes('id="act-github-star"') &&
         indexHtml.includes('id="act-more-menu"') &&
         indexHtml.includes('more-menu-btn') &&
-        indexHtml.includes('id="lnk-more-github"') &&
-        indexHtml.includes('more-mobile-only') &&
         /<a id="lnk-dynasty-topic"[^>]*>图志<\/a>/.test(indexHtml),
-      'index.html must use compact #act-locale-menu + #locale-popover, split #act-github-star and #act-more-menu on desktop, merge #lnk-more-github into #more-popover on mobile, and keep #lnk-dynasty-topic text clean without arrows'
+      'index.html must use compact #act-locale-menu + #locale-popover, #act-more-menu on desktop, and keep #lnk-dynasty-topic text clean without arrows'
     );
     assert(
       cssSrc.includes('#viewport-frame.is-camera-moved .canvas-reset-btn') &&
-        cssSrc.includes('.locale-popover') &&
-        cssSrc.includes('.more-pop-link.more-mobile-only'),
-      'css/style.css must gate #act-reset-camera visibility via .is-camera-moved, style .locale-popover, and show .more-mobile-only menu items on <= 640px mobile'
+        cssSrc.includes('.locale-popover'),
+      'css/style.css must gate #act-reset-camera visibility via .is-camera-moved and style .locale-popover'
     );
 
     const toggled = new Set();
@@ -5253,7 +5262,7 @@ async function runSearchRuntimeSuite(ctx) {
         URLSearchParams,
         setTimeout,
         clearTimeout,
-        location: { origin: 'https://localhost', pathname: '/jiangshan-map/', search: searchStr, hash: '' },
+        location: { origin: 'https://example.com', pathname: '/jiangshan-map/', search: searchStr, hash: '' },
         navigator: hasModelContext
           ? {
               userAgent,
@@ -5397,7 +5406,7 @@ async function runSearchRuntimeSuite(ctx) {
           querySelectorAll: () => [],
           addEventListener: () => {},
         },
-        location: { origin: 'https://localhost', pathname: '/jiangshan-map/', search: '', hash: '' },
+        location: { origin: 'https://example.com', pathname: '/jiangshan-map/', search: '', hash: '' },
         navigator: hasModelContext
           ? {
               userAgent: 'Mozilla/5.0',

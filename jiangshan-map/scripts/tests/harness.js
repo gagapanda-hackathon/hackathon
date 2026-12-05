@@ -116,7 +116,7 @@ function createValidationContext({ fastMode = false } = {}) {
   sandbox.clearTimeout = clearTimeout;
   sandbox.location = {
     search: '',
-    origin: 'https://localhost',
+    origin: 'https://example.com',
     pathname: '/jiangshan-map/',
   };
   sandbox.window.location = sandbox.location;

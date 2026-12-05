@@ -8,7 +8,7 @@
 
 [**ライブデモを試す（英語 UI）→ ./?lang=en**](./?lang=en)
 
-*誕生の経緯（中国語）：[教科書の地図から GitHub の 1k スターまで](https://localhost/history/atlas/2026/10/25/jiangshan-map-story.html)*
+*誕生の経緯（中国語）：[教科書の地図から GitHub の 1k スターまで](https://example.com/history/atlas/2026/10/25/jiangshan-map-story.html)*
 
 <p align="center">
   

@@ -284,7 +284,7 @@ const sandbox = {
   document: { addEventListener: () => {}, getElementById: () => null, querySelectorAll: () => [] },
   localStorage: { getItem: () => null, setItem: () => {} },
   history: { replaceState: () => {} },
-  location: { origin: "https://localhost", pathname: "/jiangshan-map/", search: "" },
+  location: { origin: "https://example.com", pathname: "/jiangshan-map/", search: "" },
   navigator: { language: process.env.JS_LANG === "en" ? "en-US" : "zh-CN" },
   performance: { now: () => 0 },
   requestAnimationFrame: () => {},

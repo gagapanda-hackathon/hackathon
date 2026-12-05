@@ -10,7 +10,7 @@
 
 > 本文件為 [簡體中文 README](README_ZH.md) 的繁體中文（臺灣）譯本；專有名詞與用語的校訂原則見 [繁體化工作日誌](docs/zh-hant-worklog.md)。
 
-*作者自述：[從歷史課本裡的插圖，到 GitHub 1k star：「江山時序」背後的故事](https://localhost/history/atlas/2026/10/25/jiangshan-map-story.html)*
+*作者自述：[從歷史課本裡的插圖，到 GitHub 1k star：「江山時序」背後的故事](https://example.com/history/atlas/2026/10/25/jiangshan-map-story.html)*
 
 <p align="center">
   

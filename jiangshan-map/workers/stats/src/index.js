@@ -7,10 +7,10 @@
  */
 
 const ALLOWED_ORIGINS = new Set([
-  'https://localhost',
-  'https://localhost',
-  'https://localhost',
-  'https://localhost',
+  'https://example.com',
+  'https://example.com',
+  'https://example.com',
+  'https://example.com',
 ]);
 const KINDS = new Set(['btn', 'feat', 'entry']);
 const NAME_RE = /^[a-z0-9_.:-]{1,48}$/i;

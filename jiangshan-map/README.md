@@ -8,7 +8,7 @@
 
 [**Play Live Demo (English UI) → ./?lang=en**](./?lang=en)
 
-*The story behind it (in Chinese): [From textbook maps to 1k GitHub stars](https://localhost/history/atlas/2026/10/25/jiangshan-map-story.html)*
+*The story behind it (in Chinese): [From textbook maps to 1k GitHub stars](https://example.com/history/atlas/2026/10/25/jiangshan-map-story.html)*
 
 <p align="center">
   
