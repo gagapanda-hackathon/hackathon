@@ -1961,6 +1961,9 @@ async function runCartographyUiSuite(ctx) {
       },
     };
     const jumps = [];
+    // The shared controller outlives this block: every stub is restored so later suites see the real methods.
+    const restoreScrubberStubs = ['challenge', 'year', '_recordGestureClick', 'stopAutoplay', '_clearQuickSearchInput', 'jumpToYear']
+      .map((key) => [key, Object.prototype.hasOwnProperty.call(ctrl, key), ctrl[key]]);
     Object.assign(ctrl, {
       challenge: null,
       year: ctrl.minYear,
@@ -2010,6 +2013,11 @@ async function runCartographyUiSuite(ctx) {
     handlers.pointercancel({});
     flushRaf();
     assert.strictEqual(ctrl.year, y200, 'pointercancel must discard any un-flushed move');
+
+    for (const [key, owned, value] of restoreScrubberStubs) {
+      if (owned) ctrl[key] = value;
+      else delete ctrl[key];
+    }
   }
 
   // CUJ 29b: Timeline wheel zoom, touch long-press zoom/edge-pan/release, dblclick reset, year-jump follow, and mobile inline year input.
