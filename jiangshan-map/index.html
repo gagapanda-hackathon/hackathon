@@ -405,12 +405,12 @@
   <link rel="stylesheet" href="css/style.css?v=318b652c" />
   <link rel="stylesheet" href="css/compare.css?v=13632ebf" />
   <link rel="stylesheet" href="css/experiments.css?v=e1562478" />
-  <link rel="stylesheet" href="css/tutor.css?v=921c0401" />
+  <link rel="stylesheet" href="css/tutor.css?v=1b89eaeb" />
   <script defer src="js/china_geo_data.js?v=9a794924"></script>
   <script defer src="js/atlas_boot.js?v=cdf81bc4"></script>
   <script defer src="js/map_data.js?v=1cc5b429"></script>
   <script defer src="js/lore_core.js?v=886dbc8e"></script>
-  <script defer id="atlas-app-script" src="js/app.js?v=9c783d0d" data-v-learning="25791d8b" data-v-learning-css="eb73d8ab" data-v-compare="84334c31" data-v-poetry-panel="36a91084" data-v-poetry-css="980bb035" data-v-tutor-research="52ebf241" data-v-tutor-poetry-core="234e0410" data-v-tutor-poetry="d4b6a9fa" data-v-tutor-domain="598c6ca3" data-v-tutor-core="7618e1d0" data-v-tutor="5046d68f" data-v-snapshots="c13eb7d5" data-v-i18n="2d7974b8" data-v-lore="17678adf" data-v-pinyin="60b33524" data-v-hant="3afdab47" data-v-quiz="619ebc60" data-v-quiz-poster="9aee99b3" data-v-narrator="d9f546a1" data-v-sources="56840545" data-v-person="c566b817" data-v-genealogy="0b8a8eb4" data-v-api="8ce4ce81" data-v-feedback="47a81264" data-v-annotate="824b4fd0"></script>
+  <script defer id="atlas-app-script" src="js/app.js?v=9c783d0d" data-v-learning="25791d8b" data-v-learning-css="eb73d8ab" data-v-compare="84334c31" data-v-poetry-panel="36a91084" data-v-poetry-css="980bb035" data-v-tutor-research="52ebf241" data-v-tutor-poetry-core="234e0410" data-v-tutor-poetry="d4b6a9fa" data-v-tutor-domain="598c6ca3" data-v-tutor-core="9d7d272f" data-v-tutor="e188ed62" data-v-snapshots="c13eb7d5" data-v-i18n="2d7974b8" data-v-lore="17678adf" data-v-pinyin="60b33524" data-v-hant="3afdab47" data-v-quiz="619ebc60" data-v-quiz-poster="9aee99b3" data-v-narrator="d9f546a1" data-v-sources="56840545" data-v-person="c566b817" data-v-genealogy="0b8a8eb4" data-v-api="8ce4ce81" data-v-feedback="47a81264" data-v-annotate="824b4fd0" data-v-tutor-stream="4a5c577d" data-v-tutor-chat="67db6ec6"></script>
   <script defer src="js/atlas_search.js?v=6f94f944"></script>
   <script defer src="js/atlas_experiments.js?v=b4f3b67d"></script>
   <script defer src="js/atlas_workspace_boot.js?v=80468051"></script>
@@ -1082,18 +1082,55 @@
         </section>
 
         <section id="tutor-panel" class="compare-panel tutor-panel" aria-labelledby="tutor-heading" hidden>
-          <div class="compare-heading"><h2 id="tutor-heading">AI 探究导师</h2><button id="tutor-close" type="button" aria-label="关闭导师">×</button></div>
-          <p class="compare-note">先观察，再查证。出处缺失会明确提示；模型不修改事实、引用或实验数字。</p>
-          <details><summary id="tutor-context-heading">本次地图上下文</summary><div class="tutor-context">
-            <label for="tutor-year">年份<input id="tutor-year" type="number" step="1" value="741" /></label>
-            <label for="tutor-place">地点（可选）<input id="tutor-place" type="text" maxlength="80" placeholder="如：长安" /></label>
-          </div></details>
-          <div class="tutor-shortcuts"><button id="tutor-hint" type="button">给我提示</button><button id="tutor-evidence" type="button">查看证据</button><button id="tutor-explain" type="button">解释实验</button><button id="tutor-locate" type="button">定位到地图</button></div>
+          <div class="compare-heading"><h2 id="tutor-heading">AI 探究导师</h2><div class="tutor-heading-actions">
+            <button id="tutor-settings-open" type="button" aria-label="导师设置" aria-expanded="false" title="设置">⚙</button>
+            <button id="tutor-close" type="button" aria-label="关闭导师">×</button></div>
+          </div>
+          <div class="tutor-body">
+            <div id="tutor-log" role="log" aria-live="polite" aria-relevant="additions" aria-label="本次导师对话"></div>
+            <div id="tutor-empty">
+              <p class="tutor-empty-title">直接提问，或点一个例子</p>
+              <button type="button" data-example="苏轼为什么被贬黄州？">苏轼为什么被贬黄州？</button>
+              <button type="button" data-example="《闻官军收河南河北》中青春是什么意思？">「青春」是什么意思？</button>
+              <button type="button" data-example="把地图移到 741 年的长安">把地图移到 741 年的长安</button>
+            </div>
+          </div>
           <p id="tutor-status" role="status" tabindex="-1" aria-live="polite"></p>
-          <div id="tutor-log" role="log" aria-live="polite" aria-relevant="additions" aria-label="本次导师对话"></div>
-          <form id="tutor-form"><label for="tutor-message">你的问题</label><textarea id="tutor-message" rows="2" maxlength="2000" required placeholder="为什么河西走廊重要？或解释刚才的实验排序。"></textarea>
-            <div class="tutor-form-actions"><button id="tutor-send" type="submit">发送</button><button id="tutor-clear" type="button">清除本次会话</button></div>
+          <form id="tutor-form"><label class="tutor-sr" for="tutor-message">你的问题</label><textarea id="tutor-message" rows="2" maxlength="2000" required placeholder="问一个地点、人物、时期或诗句…"></textarea>
+            <div class="tutor-form-actions"><button id="tutor-send" type="submit">发送</button><button id="tutor-stop" type="button" hidden>停止</button></div>
           </form>
+          <div id="tutor-settings" class="tutor-sheet" hidden aria-label="导师设置">
+            <div class="tutor-sheet-head"><strong>设置</strong><button id="tutor-settings-close" type="button">收起</button></div>
+            <div class="tutor-sheet-body">
+              <section class="tutor-field-group"><h3>模型</h3>
+                <p><span id="tutor-model-chip" class="tutor-model-chip">导师：本地资料</span></p>
+                <label>模型名<input id="tutor-model-name" type="text" maxlength="120" placeholder="deepseek-chat" autocomplete="off" /></label>
+                <label>API 地址<input id="tutor-model-url" type="text" maxlength="300" placeholder="https://api.deepseek.com/v1" autocomplete="off" /></label>
+                <label>API Key<input id="tutor-model-key" type="password" maxlength="400" autocomplete="off" placeholder="首次配置必填，之后留空表示不修改" /></label>
+                <div class="tutor-sheet-actions tutor-sheet-actions-triple"><button id="tutor-model-save" type="button">保存并测试</button><button id="tutor-model-test" type="button">测试</button><button id="tutor-model-clear" type="button">清除</button></div>
+                <p id="tutor-model-result" class="compare-note" role="status"></p>
+              </section>
+              <section class="tutor-field-group"><h3>会话</h3>
+                <label>当前会话<select id="tutor-session" aria-label="本地会话"><option value="">新对话</option></select></label>
+                <div class="tutor-sheet-grid"><button id="tutor-new" type="button">新对话</button><button id="tutor-rename" type="button">重命名</button>
+                  <button id="tutor-delete" type="button">删除会话</button><button id="tutor-clear" type="button">清除消息</button>
+                  <button id="tutor-export" type="button">导出存档</button><button id="tutor-import" type="button">导入存档</button></div>
+                <input type="file" id="tutor-import-file" accept="application/json" hidden />
+              </section>
+              <section class="tutor-field-group"><h3>身份与上下文</h3>
+                <label>导师身份<select id="tutor-identity" aria-label="导师身份"><option value="history-teacher">历史地理探究导师</option></select></label>
+                <details class="tutor-context-details"><summary id="tutor-context-heading">本次地图上下文</summary>
+                  <div class="tutor-context"><label for="tutor-year">年份<input id="tutor-year" type="number" step="1" value="741" /></label>
+                    <label for="tutor-place">地点<input id="tutor-place" type="text" maxlength="80" placeholder="可选，如：长安" /></label></div>
+                </details>
+              </section>
+              <section class="tutor-field-group"><h3>选项</h3>
+                <label class="tutor-toggle" title="查询维基百科与维基文库；只发送本次关键词。"><input id="tutor-online" type="checkbox" checked /><span>联网查证</span></label>
+                <label class="tutor-toggle" title="把本会话最近若干轮发给模型，便于追问；默认关闭。"><input id="tutor-send-history" type="checkbox" /><span>发送历史以延续上下文</span></label>
+                <label class="tutor-toggle" title="参考本机练习摘要，帮助安排下一任务；不含历史记录。"><input id="tutor-learning-summary" type="checkbox" /><span>参考本机练习摘要</span></label>
+              </section>
+            </div>
+          </div>
         </section>
 
         <div id="map-search-box" role="search" aria-label="快速检索历史人物、古今地名、州府、帝王年号与舆图寻址挑战">

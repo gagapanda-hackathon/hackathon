@@ -6,11 +6,12 @@ const path = require('node:path');
 const { createHash } = require('node:crypto');
 const ROOT = path.resolve(__dirname, '..');
 const FILES = ['index.html', 'app-release.json', 'manifest.webmanifest', 'robots.txt', 'sitemap.xml', 'llms.txt', 'LICENSE', 'UPSTREAM.md'];
-const DIRS = ['assets', 'css', 'js', 'geojson', 'topics', 'data/sources', 'data/experiments', 'data/compare'];
+const DIRS = ['assets', 'css', 'js', 'geojson', 'topics', 'data/sources', 'data/experiments', 'data/compare', 'data/ai'];
 const REQUIRED = ['js/atlas_learning.js', 'css/learning.css', 'js/atlas_compare.js', 'js/atlas_experiments.js', 'js/atlas_tutor_boot.js', 'js/atlas_tutor.js',
   'js/atlas_tutor_core.js', 'js/atlas_domain.js', 'js/atlas_tutor_research.js', 'js/atlas_workspace_boot.js',
   'assets/poetry/core.js', 'assets/poetry/templates.js', 'assets/poetry/panel.js', 'assets/poetry/panel.css', 'data/experiments/silk_road_route_v1.json',
-  'data/compare/feature_lineage.json', 'data/sources/works.json', 'data/sources/persons.json'];
+  'data/compare/feature_lineage.json', 'data/sources/works.json', 'data/sources/persons.json',
+  'js/atlas_tutor_stream.js', 'js/atlas_tutor_chat.js', 'data/ai/identities.json'];
 function stageStatic({ root = ROOT, outDir = path.join(root, '_site'), requireTopics = false } = {}) {
   root = fs.realpathSync(root); outDir = path.resolve(outDir);
   if (outDir === root || root.startsWith(outDir + path.sep) || DIRS.some(dir => {

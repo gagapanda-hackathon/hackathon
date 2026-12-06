@@ -3,7 +3,10 @@
   'use strict';
   const Domain = typeof module !== 'undefined' && module.exports ? require('./atlas_domain') : root.AtlasDomain;
   const lessons = typeof module !== 'undefined' && module.exports ? require('../assets/poetry/templates') : null;
-  const TOOLS = ['search_atlas', 'inspect_place', 'inspect_person', 'compare_periods', 'list_experiments', 'run_experiment', 'get_evidence', 'get_learning_summary'];
+  const TOOLS = ['search_atlas', 'inspect_place', 'inspect_person', 'compare_periods', 'list_experiments', 'run_experiment', 'get_evidence', 'get_learning_summary', 'locate_place'];
+  const ACTION_TOOLS = ['locate_place'];
+  const IDENTITY_IDS = ['history-teacher', 'poetry-teacher'];
+  const MAX_ROUNDS = 4;
   const TASKS = ['inspect_place', 'compare_periods', 'route_reflection', 'evidence_check'];
   const object = (properties, required = []) => ({ type: 'object', properties, required, additionalProperties: false });
   const string = maxLength => ({ type: 'string', maxLength });
@@ -19,12 +22,18 @@
   const compare = object({ yearA: year, yearB: year, mode: { enum: ['split', 'swipe', 'overlay'] } }, ['yearA', 'yearB']);
   const learner = object({ skills: { type: 'array', maxItems: 6, items: object({ id: { enum: Domain.SKILLS }, mastery: { type: 'number', minimum: 0, maximum: 1 } }, ['id', 'mastery']) } }, ['skills']);
   const REQUEST_SCHEMA = object({ message: { ...string(2000), minLength: 1 },
-    context: object({ year, place: string(80), compare: { anyOf: [compare, { type: 'null' }] }, experiment: { anyOf: [experiment, { type: 'null' }] } }, ['year']),
+    context: object({ year, place: string(80), compare: { anyOf: [compare, { type: 'null' }] }, experiment: { anyOf: [experiment, { type: 'null' }] },
+      reuseHistory: { type: 'boolean' } }, ['year']),
     research: object({ enabled: { type: 'boolean' } }, ['enabled']),
-    learner, history: { type: 'array', maxItems: 4, items: object({ role: { enum: ['user', 'assistant'] }, content: string(500) }, ['role', 'content']) }
+    learner, history: { type: 'array', maxItems: 20, items: object({ role: { enum: ['user', 'assistant'] }, content: string(4000) }, ['role', 'content']) },
+    sessionId: { type: 'string', maxLength: 64, pattern: '^[a-zA-Z0-9_-]{8,64}$' },
+    identity: object({ id: { enum: IDENTITY_IDS } }, ['id']),
+    stream: { type: 'boolean' },
+    map: object({ autoApply: { type: 'boolean' } }, ['autoApply'])
   }, ['message', 'context']);
   const ACTION_SCHEMA = { anyOf: [
     object({ type: { const: 'locate' }, year, place: { ...string(80), minLength: 1 } }, ['type', 'year', 'place']),
+    object({ type: { const: 'period' }, year, period: { ...string(40), minLength: 1 } }, ['type', 'year', 'period']),
     object({ type: { const: 'openPerson' }, person: { ...string(80), minLength: 1 } }, ['type', 'person']),
     object({ type: { const: 'comparePeriods' }, yearA: year, yearB: year, mode: { enum: ['split', 'swipe', 'overlay'] } }, ['type', 'yearA', 'yearB', 'mode']),
     object({ type: { const: 'runExperiment' }, ...experiment.properties }, ['type', ...experiment.required])
@@ -34,10 +43,15 @@
     sourceStatus: { enum: ['structured_record', 'linked_source'] }, confidenceNote: string(500), description: string(1000), note: string(500), year: { anyOf: [year, { type: 'null' }] },
     url: { anyOf: [string(1800), { type: 'null' }] }
   }, ['evidenceId', 'entityType', 'entityId', 'title', 'chapter', 'sourceKind', 'coverage', 'sourceStatus', 'confidenceNote', 'url']);
+  const SOURCE_SCHEMA = object({ id: { type: 'string', maxLength: 20 }, kind: { enum: ['evidence', 'web'] },
+    title: string(160), url: { anyOf: [string(1800), { type: 'null' }] } }, ['id', 'kind', 'title', 'url']);
+  const REASONS = ['ready', 'not_configured', 'provider_unavailable', 'response_invalid', 'ungrounded', 'model_timeout',
+    'budget_exhausted', 'injection', 'network_unavailable', 'timeout'];
   const common = {
     answer: object({ text: string(10000), mode: { enum: ['guided', 'hint', 'explanation', 'feedback'] } }, ['text', 'mode']),
     questions: { type: 'array', maxItems: 3, items: string(240) }, mapActions: { type: 'array', maxItems: 3, items: ACTION_SCHEMA },
-    uncertainties: { type: 'array', maxItems: 12, items: string(500) }, nextTask: object({ id: { enum: TASKS }, title: string(120) }, ['id', 'title'])
+    uncertainties: { type: 'array', maxItems: 12, items: string(500) }, nextTask: object({ id: { enum: TASKS }, title: string(120) }, ['id', 'title']),
+    sources: { type: 'array', maxItems: 16, items: SOURCE_SCHEMA }, identity: string(40)
   };
   const RESEARCH_SCHEMA = object({ query: string(80), status: { enum: ['ok', 'empty', 'unavailable', 'disabled'] },
     results: { type: 'array', maxItems: 3, items: object({ title: string(160), excerpt: string(400),
@@ -46,10 +60,19 @@
   }, ['query', 'status', 'results', 'searchedAt', 'cached', 'note']);
   const RESPONSE_SCHEMA = object({ ...common, evidence: { type: 'array', maxItems: 10, items: evidence },
     research: RESEARCH_SCHEMA,
-    service: object({ mode: { enum: ['rules', 'model'] }, reason: string(80) }, ['mode', 'reason']),
+    service: object({ mode: { enum: ['rules', 'model', 'agentic'] }, reason: { enum: REASONS },
+      identity: string(40), rounds: { type: 'integer', minimum: 0, maximum: 8 } }, ['mode', 'reason', 'identity', 'rounds']),
     toolTrace: { type: 'array', maxItems: 20, items: object({ name: { enum: TOOLS }, status: { enum: ['ok', 'missing', 'error'] } }, ['name', 'status']) }
   }, [...Object.keys(common), 'evidence', 'service', 'toolTrace']);
-  const MODEL_SCHEMA = object({ ...common, evidenceIds: { type: 'array', maxItems: 10, items: string(4096) } }, [...Object.keys(common), 'evidenceIds']);
+  const CLAIM = object({ text: string(600),
+    cite: { type: 'array', minItems: 1, maxItems: 3, items: { type: 'string', maxLength: 4, pattern: '^(E|W)[0-9]{1,2}$' } } }, ['text', 'cite']);
+  const TURN_SCHEMA = object({
+    answer: object({ text: string(10000), mode: { enum: ['guided', 'hint', 'explanation', 'feedback'] } }, ['text', 'mode']),
+    claims: { type: 'array', minItems: 1, maxItems: 20, items: CLAIM },
+    questions: { type: 'array', maxItems: 3, items: string(240) },
+    nextTask: object({ id: { enum: TASKS }, title: string(120) }, ['id', 'title']),
+    uncertainties: { type: 'array', maxItems: 12, items: string(500) }
+  }, ['answer', 'claims', 'questions', 'nextTask', 'uncertainties']);
   class ProtocolError extends Error { constructor(message) { super(message); this.name = 'TutorProtocolError'; } }
   // Deliberately small JSON Schema subset. Schemas are fixed application code, never supplied by a caller.
   function assertSchema(value, schema, path = '$') {
@@ -69,8 +92,10 @@
     }
     if (typeof value === 'number' && ((schema.minimum !== undefined && value < schema.minimum) || (schema.maximum !== undefined && value > schema.maximum))) fail('数值超出范围');
     if (typeof value === 'string' && ((schema.minLength !== undefined && value.trim().length < schema.minLength) || (schema.maxLength !== undefined && value.length > schema.maxLength))) fail('文字长度无效');
+    if (typeof value === 'string' && schema.pattern && !new RegExp(schema.pattern).test(value)) fail('格式无效');
     if (Array.isArray(value)) {
       if (schema.maxItems !== undefined && value.length > schema.maxItems) fail('列表过长');
+      if (schema.minItems !== undefined && value.length < schema.minItems) fail('列表过短');
       if (schema.items) value.forEach((entry, i) => assertSchema(entry, schema.items, `${path}[${i}]`));
     } else if (schema.type === 'object') {
       for (const key of schema.required || []) if (!Object.hasOwn(value, key)) fail(`缺少 ${key}`);
@@ -128,6 +153,21 @@
       if (bundle.sourceStatus === 'missing' && !uncertainties.includes(Domain.MISSING)) uncertainties.push(Domain.MISSING);
     };
     let intent = 'facts';
+    // A greeting is answered as a greeting: no catalogue lookup, no evidence card, no failed resolution.
+    if (isGreeting(request.message)) {
+      intent = 'greeting';
+      return { request, intent, data, evidence, uncertainties, trace };
+    }
+    // "把时间线移到清朝" carries no place: resolve the period and emit a timeline action instead of a place lookup.
+    if (!context.place && asksToMove(request.message) && PERIOD_NAME.test(request.message)) {
+      const wanted = (request.message.match(PERIOD_NAME) || [])[0];
+      if (wanted) {
+        intent = 'period';
+        try { data.period = await call('locate_place', { period: wanted }); }
+        catch (error) { data.periodError = error.message; }
+        return { request, intent, data, evidence, uncertainties, trace };
+      }
+    }
     const lesson = findLesson(request.message);
     if (lesson) {
       intent = 'poetry'; data.lessonId = lesson[0]; data.lesson = lesson[1];
@@ -196,10 +236,24 @@
       return `原句：${line?.text || row.quote}\n释义：${row.meaning}\n点拨：${row.note}`;
     }).join('\n\n');
   }
-  function guidedResponse(inquiry, reason = 'not_configured') {
+  function guidedResponse(inquiry, reason = 'not_configured', identity) {
+    const teachingIdentity = identity || 'history-teacher';
     const { intent, data, evidence, request } = inquiry;
     let text = '', questions = [], actions = [], task = 'evidence_check';
-    if (intent === 'poetry') {
+    if (intent === 'greeting') {
+      // Answer the greeting itself, then offer concrete starts; the map context stays untouched.
+      const where = request.context.place ? `${request.context.year} 年 · ${request.context.place}` : `${request.context.year} 年`;
+      text = `你好，我是历史地理探究导师。当前地图停在${where}，可以直接问一个人物、一个地点、一段时期，或者让我把地图移到某地某年。`;
+      questions = ['苏轼为什么被贬黄州？', '把地图移到 741 年的长安', '《闻官军收河南河北》中青春是什么意思？'];
+      task = 'evidence_check';
+    } else if (intent === 'period') {
+      const found = data.period;
+      if (found?.action) {
+        text = `时间线已移到 ${found.period}（${found.year} 年）。`;
+        actions.push(found.action);
+      } else text = data.periodError || '未能确定要移动到哪个时期。';
+      questions = [`${found?.period || '这个时期'}的都城在哪里？`, `${found?.period || '这个时期'}与相邻时期有哪些变化？`, '把地图移到 741 年的长安'];
+    } else if (intent === 'poetry') {
       text = poetryAnswer(data.lesson, request.message); actions = data.lessonActions;
       const title = `《${data.lesson.poem.title}》`;
       questions = [`${title}的创作背景是什么？`, `${title}的诗中地点有什么区别？`, `${title}给我一道练习题`];
@@ -216,6 +270,9 @@
       text = `正在比较 ${c.dynastyA} ${c.yearA} 年与 ${c.dynastyB} ${c.yearB} 年。\n快照：${c.snapshotKeyA} / ${c.snapshotKeyB}。${uncertain} 项实体关系待考。\n${c.limitations.join(' ')}`;
       questions = ['你观察到哪些轮廓或名称变化？', '同名政权是否必然是同一实体？', '哪些变化需要进一步查证？']; task = 'compare_periods';
       actions.push({ type: 'comparePeriods', ...request.context.compare, mode: request.context.compare.mode || 'swipe' });
+    } else if (/^(?:你好|您好|hi|hello|在吗|早上好|下午好|晚上好)[\s!！。,.，?？~～]*$/i.test(String(request.message || '').trim())) {
+      text = '你好，我是历史地理探究导师。可以问一个地点、人物、时期，或直接说“把地图移到 741 年的长安”。资料不足时我会说明，并给出可以核对的出处。';
+      questions = ['苏轼为什么被贬黄州？', '《闻官军收河南河北》中青春是什么意思？', '把地图移到 741 年的长安'];
     } else {
       const projects = evidence.filter(e => e.sourceKind === 'project_record');
       text = projects.length ? projects.map(e => `项目记录 · ${e.title}${e.year ? `（${e.year} 年）` : ''}：${e.description || ''}`).join('\n') : '当前查询未获得足以形成历史结论的项目记录。请先选择地图地点、人物、时期或运行实验。';
@@ -231,12 +288,18 @@
       if (evidence.some(e => e.sourceStatus === 'linked_source')) text += '\n已找到项目关联书目与卷次，请从下方证据卡核对原文。';
       else text += `\n${Domain.MISSING}。`;
       questions = ['先在地图上观察地点与周围地形、路线的关系，你发现了什么？', '项目记录能支持哪些结论，哪些仍需要原始史料？'];
-      if (data.place?.coord && data.place.resolvedName) actions.push({ type: 'locate', year: request.context.year, place: data.place.resolvedName });
+      if (data.place?.coord && data.place.resolvedName) {
+        // The year the learner typed wins over the current map year: "把地图移到 741 年的长安".
+        const asked = [...String(request.message).matchAll(/(?<!\d)(\d{1,4})\s*年/g)].map(match => Number(match[1]))
+          .filter(value => Number.isInteger(value) && value !== 0 && value >= -403 && value <= 2027);
+        actions.push({ type: 'locate', year: asked[0] ?? request.context.year, place: data.place.resolvedName });
+      }
       if (data.person?.person?.key) actions.push({ type: 'openPerson', person: data.person.person.key });
     }
     const response = { answer: { text, mode: intent === 'experiment' ? 'explanation' : 'guided' }, evidence,
       questions, mapActions: actions, uncertainties: inquiry.uncertainties, nextTask: { id: task, title: task === 'route_reflection' ? '用变量贡献和证据解释一次排序变化' : task === 'compare_periods' ? '记录一处变化并查证其依据' : '核对项目记录与原始出处' },
-      service: { mode: 'rules', reason }, toolTrace: inquiry.trace };
+      sources: buildSources(evidence, null), identity: teachingIdentity,
+      service: { mode: 'rules', reason, identity: teachingIdentity, rounds: 0 }, toolTrace: inquiry.trace };
     if (data.learner?.status === 'provided' && data.learner.skills.length && !data.experiment) {
       const weakest = data.learner.skills.slice().sort((a, b) => a.mastery - b.mastery)[0].id;
       const tasks = {
@@ -251,6 +314,15 @@
     }
     return assertSchema(response, RESPONSE_SCHEMA);
   }
+  function buildSources(evidence, research) {
+    const sources = [];
+    for (const record of (evidence || []).slice(0, 10)) sources.push({ id: `E${sources.length + 1}`, kind: 'evidence',
+      title: String(record?.title || '').slice(0, 160), url: typeof record?.url === 'string' ? record.url : null });
+    const results = research && Array.isArray(research.results) ? research.results.slice(0, 3) : [];
+    results.forEach((result, index) => sources.push({ id: `W${index + 1}`, kind: 'web',
+      title: String(result?.title || '').slice(0, 160), url: typeof result?.url === 'string' ? result.url : null }));
+    return sources;
+  }
   function withResearch(grounded, research) {
     assertSchema(research, RESEARCH_SCHEMA);
     let answer = grounded.answer, uncertainties = grounded.uncertainties;
@@ -259,32 +331,194 @@
       answer = { ...answer, text: (lead + '\n\n联网资料摘录：\n' + research.results.map((r, i) => `[${i + 1}] ${r.source} · ${r.title}\n${r.excerpt}`).join('\n\n')).slice(0, 10000) };
       uncertainties = uncertainties.map(note => note === Domain.MISSING ? `项目原始史料关联：${Domain.MISSING}；联网摘要单独列示。` : note);
     }
-    return assertSchema({ ...grounded, answer, uncertainties, research }, RESPONSE_SCHEMA);
+    return assertSchema({ ...grounded, answer, uncertainties, research, identity: grounded.identity || 'history-teacher',
+      sources: buildSources(grounded.evidence, research), service: { ...grounded.service, mode: 'rules', identity: grounded.identity || 'history-teacher' } }, RESPONSE_SCHEMA);
+  }
+  const numberTokens = text => [...String(text || '').matchAll(/\d+(?:\.\d+)?/g)].map(match => match[0]);
+  const normalizeNumber = value => { const parsed = Number(value); return Number.isFinite(parsed) ? String(Math.abs(parsed)) : null; };
+  function collectNumbers(value, into) {
+    if (!value || typeof value !== 'object') return into;
+    for (const child of Object.values(value)) {
+      if (typeof child === 'number' && Number.isFinite(child)) into.add(normalizeNumber(child));
+      else if (child && typeof child === 'object') collectNumbers(child, into);
+    }
+    return into;
+  }
+  // Only numbers that already exist in sealed domain output, evidence years or the request context may appear in prose.
+  function allowedNumbers(grounded, request, extra) {
+    const allowed = new Set();
+    for (const token of numberTokens(grounded?.answer?.text)) allowed.add(normalizeNumber(token));
+    for (const record of grounded?.evidence || []) if (Number.isFinite(record?.year)) allowed.add(normalizeNumber(record.year));
+    for (const token of numberTokens(JSON.stringify(request?.context || {}))) allowed.add(normalizeNumber(token));
+    // Tool results were produced by this server for this turn, so their numbers (coordinates, years, costs) are verified.
+    for (const token of numberTokens(typeof extra === 'string' ? extra : JSON.stringify(extra || ''))) allowed.add(normalizeNumber(token));
+    allowed.delete(null);
+    return allowed;
+  }
+  // Model-first validation: the model writes the prose, so only fabrication is fatal.
+  // Claims are an annotation layer and are repaired; uncertainty notes are unioned so none can be lost.
+  // Shared fabrication gates: numbers, 《book titles》, 卷 chapters and links must already exist in this turn's data.
+  function gateContext(grounded, request, extra) {
+    const sealed = String(grounded.answer?.text || '');
+    return {
+      sealed,
+      allowed: allowedNumbers(grounded, request, extra),
+      allowedTitles: [sealed, ...(grounded.sources || []).map(source => source.title), ...(grounded.evidence || []).map(record => record.title || '')].join(' '),
+      allowedChapters: [sealed, ...(grounded.evidence || []).map(record => record.chapter || ''), ...(grounded.sources || []).map(source => source.title)].join(' '),
+      // URLs are never authored: a model may repeat one that this turn already carries, nothing else.
+      allowedUrls: [sealed, ...(grounded.sources || []).map(source => source.url || ''), ...(grounded.evidence || []).map(record => record.url || '')].join(' ')
+    };
+  }
+  function gateText(text, context) {
+    const value = String(text || '');
+    if (/javascript:|<script/i.test(value)) throw new ProtocolError('正文含非教学指令');
+    for (const match of value.matchAll(/https?:\/\/[^\s）)」"，,。；;]+/g)) {
+      if (!context.allowedUrls.includes(match[0].replace(/[.。]$/, ''))) throw new ProtocolError('正文含未经检索的链接');
+    }
+    for (const match of value.matchAll(/《([^》]+)》/g)) if (!context.allowedTitles.includes(match[1])) throw new ProtocolError('正文含未经检索的书目');
+    for (const match of value.matchAll(/卷[零〇一二三四五六七八九十百千\d上下中]+/g)) if (!context.allowedChapters.includes(match[0])) throw new ProtocolError('正文含未经检索的卷次');
+    // Years inside 《book titles》, 卷 numbers, list markers and source ids are checked elsewhere, not by the number gate.
+    const prose = value.replace(/《[^》]*》/g, '').replace(/卷[零〇一二三四五六七八九十百千\d上下中]+/g, '卷')
+      .replace(/(^|\n)\s*\d{1,2}[.)、]\s/g, '$1')
+      .replace(/\b[EW]\d{1,2}\b/g, ' ');
+    for (const match of prose.matchAll(/\d+(?:\.\d+)?/g)) {
+      const token = match[0];
+      if (context.allowed.has(normalizeNumber(token))) continue;
+      // 1–31 without a decimal point are counts, ranks and list positions; years, coordinates and costs are not.
+      if (!token.includes('.') && Math.abs(Number(token)) <= 31) continue;
+      const around = prose.slice(Math.max(0, match.index - 10), match.index + token.length + 10).replace(/\s+/g, ' ');
+      throw new ProtocolError(`正文含未核实的数字：${token}（${around}）`);
+    }
+    return value;
+  }
+  function finalizeProse(prose, grounded, meta) {
+    if (!meta || !meta.request || !meta.mode) throw new ProtocolError('缺少本轮上下文');
+    const text = String(prose || '').slice(0, 10000);
+    if (!text.trim()) throw new ProtocolError('模型正文为空');
+    const sources = meta.sources || buildSources(grounded.evidence, grounded.research);
+    const identity = meta.identity || grounded.identity || 'history-teacher';
+    gateText(text, gateContext({ ...grounded, sources }, meta.request, meta.extraNumbers));
+    return assertSchema({ ...grounded, answer: { text, mode: grounded.answer?.mode || 'guided' },
+      questions: grounded.questions, nextTask: grounded.nextTask, uncertainties: grounded.uncertainties, sources, identity,
+      service: { mode: meta.mode, reason: 'ready', identity, rounds: meta.rounds || 0 } }, RESPONSE_SCHEMA);
+  }
+  function validateGrounding(turn, grounded, meta) {
+    if (!meta || !meta.request || !meta.mode) throw new ProtocolError('缺少本轮上下文');
+    if (!turn || typeof turn !== 'object' || Array.isArray(turn)) throw new ProtocolError('模型未返回 JSON 对象');
+    const sources = meta.sources || buildSources(grounded.evidence, grounded.research);
+    const identity = meta.identity || grounded.identity || 'history-teacher';
+    const byId = new Map(sources.map(source => [source.id, source]));
+    const answer = turn.answer && typeof turn.answer === 'object' ? turn.answer : {};
+    const text = typeof answer.text === 'string' ? answer.text.slice(0, 10000) : '';
+    if (!text.trim()) throw new ProtocolError('模型正文为空');
+    const mode = ['guided', 'hint', 'explanation', 'feedback'].includes(answer.mode) ? answer.mode : (grounded.answer?.mode || 'guided');
+    gateText(text, gateContext({ ...grounded, sources }, meta.request, meta.extraNumbers));
+    const claims = [];
+    for (const claim of Array.isArray(turn.claims) ? turn.claims : []) {
+      if (!claim || typeof claim.text !== 'string') continue;
+      const claimText = claim.text.trim().slice(0, 600);
+      if (!claimText || !text.includes(claimText)) continue;
+      if (claims.some(row => row.text === claimText)) continue;
+      const cite = (Array.isArray(claim.cite) ? claim.cite : [])
+        .filter(id => typeof id === 'string' && byId.has(id) && id.startsWith('E') === (byId.get(id).kind === 'evidence')).slice(0, 3);
+      if (!cite.length) continue;
+      claims.push({ text: claimText, cite });
+    }
+    if (!claims.length) claims.push(...deriveClaims(text, sources));
+    const uncertainties = [...(grounded.uncertainties || [])];
+    for (const note of Array.isArray(turn.uncertainties) ? turn.uncertainties : []) {
+      const value = String(note).slice(0, 500);
+      if (value && !uncertainties.includes(value)) uncertainties.push(value);
+    }
+    if (uncertainties.length > 12) uncertainties.length = 12;
+    const questions = (Array.isArray(turn.questions) ? turn.questions : []).map(value => String(value).slice(0, 240).trim()).filter(Boolean).slice(0, 3);
+    const task = turn.nextTask || {};
+    const taskId = TASKS.includes(task.id) ? task.id : task.id === undefined ? grounded.nextTask?.id : null;
+    if (!taskId) throw new ProtocolError('学习任务不在允许范围内');
+    const nextTask = { id: taskId, title: String(task.title || grounded.nextTask?.title || taskId).slice(0, 120) };
+    return assertSchema({ ...grounded, answer: { text, mode }, questions, nextTask,
+      uncertainties, sources, identity,
+      service: { mode: meta.mode, reason: 'ready', identity, rounds: meta.rounds || 0 } }, RESPONSE_SCHEMA);
+  }
+  function deriveClaims(text, sources) {
+    const evidenceIds = sources.filter(source => source.kind === 'evidence').map(source => source.id);
+    const fallback = evidenceIds[0] || sources[0]?.id || null;
+    if (!fallback) return [];
+    return claimLines(text).slice(0, 20).map(line => ({ text: line, cite: [fallback] }));
+  }
+  function claimLines(text) {
+    const lines = [];
+    for (const raw of String(text || '').split('\n')) {
+      const line = raw.trim();
+      if (!line) continue;
+      for (let at = 0; at < line.length; at += 600) lines.push(line.slice(at, at + 600));
+    }
+    return lines;
   }
   function modelTemplate(grounded) {
-    const { answer, questions, mapActions, uncertainties, nextTask } = grounded;
-    return JSON.parse(JSON.stringify({ answer, evidenceIds: grounded.evidence.map(e => e.evidenceId), questions, mapActions, uncertainties, nextTask }));
+    const evidence = grounded.evidence || [];
+    const claims = claimLines(grounded.answer.text).slice(0, 20).map(line => {
+      const hit = evidence.findIndex(record => record.title && line.includes(record.title));
+      return { text: line, cite: [`E${(hit >= 0 ? hit : 0) + 1}`] };
+    });
+    if (!claims.length) claims.push({ text: String(grounded.answer.text || '').slice(0, 600), cite: ['E1'] });
+    return JSON.parse(JSON.stringify({ answer: grounded.answer, claims, questions: grounded.questions,
+      nextTask: grounded.nextTask, uncertainties: grounded.uncertainties }));
   }
-  function applyModelProposal(proposal, grounded) {
-    assertSchema(proposal, MODEL_SCHEMA);
-    // Historical prose, citations, experiment numbers and uncertainty are sealed domain output.
-    // The model can adapt follow-up questions/tasks, not author uncheckable history or new actions.
-    if (canonical(proposal.answer) !== canonical(grounded.answer) || canonical(proposal.uncertainties) !== canonical(grounded.uncertainties)) throw new ProtocolError('模型修改了不可核验的事实或不确定性字段');
-    const expected = grounded.evidence.map(e => e.evidenceId).sort();
-    if (canonical([...proposal.evidenceIds].sort()) !== canonical(expected)) throw new ProtocolError('模型引用不在本轮证据集合中');
-    for (const action of proposal.mapActions) if (!grounded.mapActions.some(a => canonical(a) === canonical(action))) throw new ProtocolError('地图动作并非工具检索结果');
-    const allowedTitles = grounded.evidence.map(e => e.title).join(' ');
-    const allowedChapters = grounded.evidence.map(e => e.chapter || '').join(' ');
-    for (const content of [...proposal.questions, proposal.nextTask.title]) {
-      for (const match of content.matchAll(/《([^》]+)》/g)) if (!allowedTitles.includes(match[1])) throw new ProtocolError('追问含未经检索的书目');
-      for (const match of content.matchAll(/卷[零〇一二三四五六七八九十百千\d上下中]+/g)) if (!allowedChapters.includes(match[0])) throw new ProtocolError('追问含未经检索的卷次');
-      if (/https?:|javascript:|<script/i.test(content)) throw new ProtocolError('追问含非教学指令或链接');
+  function applyModelProposal(proposal, grounded, meta) {
+    return validateGrounding(proposal, grounded, meta);
+  }
+  function planHistory(messages, { maxItems = 20, itemMax = 4000, charBudget = 24000 } = {}) {
+    const list = Array.isArray(messages) ? messages : [];
+    const history = [];
+    let used = 0;
+    for (let index = list.length - 1; index >= 0; index--) {
+      const entry = list[index] || {};
+      const content = Array.from(String(entry.content ?? ''));
+      const text = content.length > itemMax ? content.slice(0, itemMax).join('') : content.join('');
+      if (history.length >= maxItems || used + text.length > charBudget) break;
+      history.unshift({ role: entry.role === 'assistant' ? 'assistant' : 'user', content: text });
+      used += text.length;
     }
-    return assertSchema({ ...grounded, questions: proposal.questions, nextTask: proposal.nextTask,
-      mapActions: proposal.mapActions, service: { mode: 'model', reason: 'ready' } }, RESPONSE_SCHEMA);
+    return { history, truncated: history.length < list.length, dropped: list.length - history.length };
   }
-  const exported = { TOOLS, REQUEST_SCHEMA, RESPONSE_SCHEMA, MODEL_SCHEMA, ACTION_SCHEMA, ProtocolError,
-    RESEARCH_SCHEMA, assertSchema, validateRequest, buildInquiry, guidedResponse, withResearch, modelTemplate, applyModelProposal, canonical };
+  function mergeActions(base, extra) {
+    const merged = [];
+    for (const action of [...(base || []), ...(extra || [])]) {
+      try { assertSchema(action, ACTION_SCHEMA); } catch (_) { continue; }
+      if (merged.some(candidate => canonical(candidate) === canonical(action))) continue;
+      if (merged.length >= 3) break;
+      merged.push(action);
+    }
+    return merged;
+  }
+  const GREETING = /^(?:你好|您好|hi|hello|hey|在吗|早上好|下午好|晚上好|哈喽|嗨)[\s!！。,.，?？~～、]*$/i;
+  function isGreeting(message) { return GREETING.test(String(message || '').trim()); }
+  // Timeline-only requests: a move verb plus a dynasty name, with no place to resolve.
+  const MOVE_VERB = /时间线|时间轴|定位|移到|移动到|跳到|切到|转到|切换|回到|看看|查看|展示|去/;
+  const PERIOD_NAME = /(?:战国|秦朝?|西汉|东汉|三国|西晋|东晋十六国|东晋|南北朝|隋朝?|唐朝?|五代十国|五代|北宋|南宋|宋朝?|元朝?|明朝?|清朝?|中华民国|民国|中华人民共和国|新中国)/;
+  // Only a move verb + dynasty counts: "唐朝为什么衰落" is a question about 唐, not a request to move the timeline.
+  const asksToMove = message => MOVE_VERB.test(message) && !/为什么|为何|原因|怎么样|如何|是什么|什么|谁|哪|多少/.test(message);
+
+  // A model may wrap its prose in the JSON template it was shown. The learner never sees that wrapper.
+  function unwrapModelText(raw) {
+    let value = String(raw || '').trim();
+    const fence = value.match(/^```(?:json)?\s*\n?([\s\S]*?)\n?```$/i);
+    if (fence) value = fence[1].trim();
+    if (!value.startsWith('{')) return { text: value, json: false };
+    let parsed;
+    try { parsed = JSON.parse(value); } catch (_) { return { text: value, json: false }; }
+    if (!parsed || typeof parsed !== 'object') return { text: value, json: false };
+    const direct = typeof parsed.answer === 'string' ? parsed.answer : parsed.answer?.text;
+    if (typeof direct === 'string') return { text: direct.trim(), json: true };
+    const alt = typeof parsed.text === 'string' ? parsed.text : parsed.content;
+    if (typeof alt === 'string') return { text: alt.trim(), json: true };
+    return { text: value, json: true };
+  }
+  const exported = { TOOLS, ACTION_TOOLS, IDENTITY_IDS, MAX_ROUNDS, REQUEST_SCHEMA, RESPONSE_SCHEMA, TURN_SCHEMA, CLAIM,
+    ACTION_SCHEMA, ProtocolError, RESEARCH_SCHEMA, assertSchema, validateRequest, buildInquiry, guidedResponse, withResearch,
+    modelTemplate, applyModelProposal, validateGrounding, finalizeProse, gateText, gateContext, allowedNumbers,
+    deriveClaims, planHistory, buildSources, mergeActions, canonical, isGreeting, unwrapModelText };
   if (typeof module !== 'undefined' && module.exports) module.exports = exported;
   if (root) root.AtlasTutorCore = exported;
 })(typeof window === 'undefined' ? null : window);

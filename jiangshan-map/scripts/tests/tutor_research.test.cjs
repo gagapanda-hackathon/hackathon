@@ -86,31 +86,40 @@ test('unreachable, empty, malformed, oversized and hanging responses are bounded
   const controller = new AbortController(); controller.abort();
   await client.search('已取消', { signal: controller.signal }); assert.equal(called, false);
 });
-test('gateway returns online source answers with no model and retains them when the model fails or times out', async () => {
-  for (const model of [{}, { provider: 'openai-compatible', model: 'fixture', apiKey: 'fixture-only', apiBaseUrl: 'http://127.0.0.1:9900/v1' }]) {
-    await host({ ...model, researchFetchImpl: fixture, fetchImpl: async () => { throw new Error('model-unavailable'); } }, async post => {
-      const response = await post({ ...input, research: { enabled: true } }); assert.equal(response.status, 200);
-      const result = await response.json(); assert.equal(result.service.mode, 'rules'); assert.equal(result.research.status, 'ok');
-      assert.match(result.answer.text, /春光/); assert.match(result.answer.text, /联网资料摘录/);
-      assert(!JSON.stringify(result).includes('fixture-only'));
-    });
-  }
+test('online sources are fetched for the turn, and a model failure is reported instead of answered locally', async () => {
+  // Without a provider the turn is refused, but the request is still validated the same way.
+  await host({ researchFetchImpl: fixture }, async post => {
+    const response = await post({ ...input, research: { enabled: true } });
+    assert.equal(response.status, 400);
+    assert.match((await response.json()).error.message, /尚未配置模型/);
+  });
+  // A provider that cannot be reached surfaces as an error; the key never leaks.
+  await host({ provider: 'openai-compatible', model: 'fixture', apiKey: 'fixture-only', apiBaseUrl: 'http://127.0.0.1:9900/v1',
+    researchFetchImpl: fixture, fetchImpl: async () => { throw new Error('model-unavailable'); } }, async post => {
+    const response = await post({ ...input, research: { enabled: true } });
+    assert.equal(response.status, 400);
+    const body = await response.json();
+    assert.match(body.error.message, /模型服务暂不可用|超时/);
+    assert(!JSON.stringify(body).includes('fixture-only'));
+  });
   await host({ provider: 'openai-compatible', model: 'fixture', apiKey: 'fixture-only', apiBaseUrl: 'http://127.0.0.1:9900/v1',
     timeoutMs: 230, researchFetchImpl: fixture, fetchImpl: () => new Promise(() => {}) }, async post => {
-    const response = await post({ ...input, research: { enabled: true } }); assert.equal(response.status, 200);
-    const result = await response.json(); assert.equal(result.service.reason, 'model_timeout'); assert.equal(result.research.status, 'ok');
+    const response = await post({ ...input, research: { enabled: true } });
+    assert.equal(response.status, 400);
+    assert.match((await response.json()).error.message, /超时/);
   });
 });
-test('network failure or explicit local mode still returns lesson answers and no-model operation', async () => {
+test('an offline source lookup does not break the turn, and research can be switched off', async () => {
   let calls = 0;
   await host({ researchFetchImpl: async () => { calls++; throw new Error('offline'); } }, async post => {
-    const online = await (await post({ ...input, research: { enabled: true } })).json();
-    assert.equal(online.research.status, 'unavailable'); assert.match(online.answer.text, /春光/); assert.equal(calls, 2);
+    // The source lookup is attempted (once per source) and the turn still fails for the missing model, not for the network.
+    const response = await post({ ...input, research: { enabled: true } });
+    assert.equal(response.status, 400);
+    assert.equal(calls, 2);
     await post({ ...input, research: { enabled: false } }); assert.equal(calls, 2);
   });
   await host({ researchEnabled: false, researchFetchImpl: () => { throw new Error('must not call'); } }, async (post, base) => {
-    const reply = await (await post({ ...input, research: { enabled: true } })).json();
-    assert.equal(reply.research.status, 'disabled'); assert.match(reply.answer.text, /春光/);
+    assert.equal((await post({ ...input, research: { enabled: true } })).status, 400);
     const health = await fetch(base + '/api/ai/health').then(r => r.json()); assert.equal(health.researchAvailable, false);
   });
 });

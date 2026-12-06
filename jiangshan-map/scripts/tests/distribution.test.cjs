@@ -58,6 +58,10 @@ test('academic build combines real source geometry with shared APIs and is rejec
   assert.throws(() => stageStatic({ root: outDir, outDir: forbidden }), /not the public distribution/);
   assert(!fs.existsSync(forbidden));
   assert(!fs.existsSync(path.join(outDir, 'server/ai/.env')));
+  const bundles = fs.readdirSync(path.join(outDir, 'js')).filter(name => name.endsWith('.js'))
+    .map(name => fs.readFileSync(path.join(outDir, 'js', name), 'utf8')).join('\n');
+  assert(!bundles.includes('api.deepseek.com')); assert(!bundles.includes('jiangshan.tutor.key.v1'));
+  assert(fs.existsSync(path.join(outDir, 'data/ai/identities.json')));
   const start = spawnSync(process.execPath, ['server/ai/tutor_gateway.cjs', '--serve-static'], { cwd: outDir,
     env: { ...process.env, AI_HOST: '0.0.0.0' }, encoding: 'utf8', windowsHide: true, timeout: 10000 });
   assert.equal(start.status, 1);

@@ -25,9 +25,11 @@ test('one application serves every feature, public version metadata, tutor and p
     assert.deepEqual(health.features, ['map', 'compare', 'experiments', 'tutor', 'poetry', 'learning']); assert.equal(health.version, '2.2.0');
     assert.equal((await fetch(base + '/api/poetry').then(r => r.json())).configured, false);
     assert.equal((await fetch(base + '/api/ai/health')).status, 200);
-    const reply = await fetch(base + '/api/ai/tutor', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message: '青春是什么意思？', context: { year: 763 }, research: { enabled: false } }) }).then(r => r.json());
-    assert.match(reply.answer.text, /春光/); assert.equal(reply.service.mode, 'rules');
+    // The tutor is API-only: without a configured model it refuses with a setup error instead of answering from rules.
+    const refused = await fetch(base + '/api/ai/tutor', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: '青春是什么意思？', context: { year: 763 }, research: { enabled: false } }) });
+    assert.equal(refused.status, 400);
+    assert.match((await refused.json()).error.message, /尚未配置模型/);
     assert.equal((await fetch(base + '/app-release.json')).status, 200);
     assert.equal((await fetch(base + '/server/ai/.env')).status, 404);
   });

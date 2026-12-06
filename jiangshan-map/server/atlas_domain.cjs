@@ -250,6 +250,35 @@ function executeMcpTool(runtime, name, args = {}) {
     return name === 'list_experiments' ? runtime.experimentEngine.listExperiments() : runtime.experimentEngine.runExperiment(args);
   }
 
+  if (name === 'locate_place') {
+    const when = args.year ?? args.period;
+    if (!String(args.place || '').trim() && when === undefined) throw new Error('定位须提供地名或时期。');
+    // Period mode: "清朝" moves the timeline to that dynasty's latest supported year, no place needed.
+    if (!String(args.place || '').trim()) {
+      const bare = value => String(value || '').trim().replace(/[朝年代时期]+$/u, '');
+      const wanted = bare(args.period), raw = String(args.period || '').trim();
+      const names = row => [row.key, row.title, ...(row.aliases || [])].filter(alias => typeof alias === 'string' && alias);
+      const exact = ctrl.dynasties.filter(row => names(row).some(name => name === raw));
+      const same = ctrl.dynasties.filter(row => names(row).some(name => bare(name) === wanted && wanted));
+      // "宋" is ambiguous (北宋/南宋) and "汉" is (西汉/东汉): ask rather than guess a period.
+      const fuzzy = wanted ? ctrl.dynasties.filter(row => names(row).some(name => name.includes(wanted))) : [];
+      const pool = exact.length ? exact : same.length ? same : fuzzy;
+      if (!pool.length) throw new Error(`未能识别时期「${raw}」；可用：${ctrl.dynasties.map(row => row.title).join('、')}。`);
+      if (pool.length > 1) throw new Error(`「${raw}」对应多个时期：${pool.map(row => row.title).join('、')}；请指定其中一个。`);
+      const dynasty = pool[0];
+      const year = Math.max(dynasty.fromYear, Math.min(dynasty.toYear, dynasty.focusYear ?? dynasty.toYear));
+      return { year, period: dynasty.title, place: null, coord: null,
+        dynasty: dynasty.title, polity: null, modern: null,
+        action: { type: 'period', year, period: dynasty.title } };
+    }
+    if (!Number.isInteger(args.year) || args.year === 0 || args.year < ctrl.minYear || args.year > ctrl.maxYear) throw new Error('定位须提供受支持的非 0 整数年份。');
+    const res = ctrl.inspect({ year: args.year, place: String(args.place || '').trim() });
+    if (!res.coord || !res.resolvedName) throw new Error(`Could not resolve place "${args.place}" in the atlas gazetteer.`);
+    return { year: args.year, place: res.resolvedName, coord: res.coord, dynasty: res.dynasty?.title || null,
+      polity: res.polity || null, modern: res.modern || null,
+      action: { type: 'locate', year: args.year, place: res.resolvedName } };
+  }
+
   if (name === 'inspect_place') {
     if (args.year === undefined || args.year === null || args.year === '') {
       throw new Error('Missing required parameter: year');
@@ -330,7 +359,10 @@ MCP_TOOLS.push(
     summary: { type: 'object', properties: { skills: { type: 'array', maxItems: 6, items: { type: 'object', properties: {
       id: { type: 'string', enum: Evidence.SKILLS }, mastery: { type: 'number', minimum: 0, maximum: 1 }
     }, required: ['id', 'mastery'], additionalProperties: false } } }, required: ['skills'], additionalProperties: false }
-  }, additionalProperties: false } }
+  }, additionalProperties: false } },
+  { name: 'locate_place', description: 'Move the atlas. With place+year: pan to that place in that year. With only period (e.g. "清朝", "唐朝"): move the timeline to that dynasty. Does not move the camera by itself; returns a validated map action.', inputSchema: { type: 'object', properties: {
+    year: { type: 'integer', minimum: -403, maximum: 2027 }, place: { type: 'string', maxLength: 80 },
+    period: { type: 'string', maxLength: 40, description: 'Dynasty or era name such as 清朝, 唐, 明朝 when no place is given.' } }, additionalProperties: false } }
 );
 module.exports = { MCP_TOOLS, createMcpRuntime, executeMcpTool, AtlasDomainService };
 

@@ -39,11 +39,14 @@ function buildAcademic({ source = defaultAcademicSource(), outDir = path.join(RO
   if (!fs.existsSync(baseline)) throw new Error('Academic geometry baseline is missing.');
   // Stage the verified public application first; only generated geometry is replaced afterwards.
   stageStatic({ root, outDir });
+  // The public direct-provider bridge carries a third-party endpoint and a browser key; it never ships in the academic build.
   copyTree(path.join(root, 'assets'), path.join(outDir, 'assets'));
   fs.writeFileSync(path.join(outDir, 'package.json'), JSON.stringify({ name: 'jiangshan-local-academic', private: true, type: 'commonjs' }) + '\n');
   copyTree(path.join(root, 'scripts'), path.join(outDir, 'scripts'));
   for (const rel of ['README.md', 'README_ZH.md', 'README_ZH_HANT.md', 'README_JA.md', 'CONTRIBUTING.md', 'CONTRIBUTING_ZH.md', 'skills/jiangshan-atlas']) copyTree(path.join(root, rel), path.join(outDir, rel));
-  for (const rel of ['server/app.cjs', 'server/poetry.cjs', 'server/atlas_domain.cjs', 'server/ai/tutor_gateway.cjs']) copyTree(path.join(root, rel), path.join(outDir, rel));
+  for (const rel of ['server/app.cjs', 'server/poetry.cjs', 'server/atlas_domain.cjs', 'server/ai/tutor_gateway.cjs',
+    'server/ai/agent_turn.cjs', 'server/ai/sse.cjs', 'server/ai/system_blocks.cjs',
+    'server/ai/providers/openai_compatible.cjs', 'server/ai/providers/anthropic_messages.cjs']) copyTree(path.join(root, rel), path.join(outDir, rel));
   copyTree(path.join(root, 'data/dataset-profile.json'), path.join(outDir, 'data/dataset-profile.json'));
   const profile = { id: 'local-academic-user-data', distribution: 'local-academic', redistributionAllowed: false,
     modernProvinces: 'provided', historicalPrefectures: 'provided',

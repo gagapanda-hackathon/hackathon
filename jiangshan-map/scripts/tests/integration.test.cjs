@@ -32,7 +32,7 @@ test('stager refuses existing contents and output paths that could modify source
 test('missing public runtime dependencies fail the build before an output is written', () => {
   const root = temporary(), outDir = path.join(root, '_site');
   for (const rel of ['index.html', 'app-release.json', 'manifest.webmanifest', 'robots.txt', 'sitemap.xml', 'llms.txt', 'LICENSE', 'UPSTREAM.md']) fs.writeFileSync(path.join(root, rel), 'fixture');
-  for (const dir of ['assets', 'css', 'js', 'geojson', 'topics', 'data/sources', 'data/experiments', 'data/compare']) fs.mkdirSync(path.join(root, dir), { recursive: true });
+  for (const dir of ['assets', 'css', 'js', 'geojson', 'topics', 'data/sources', 'data/experiments', 'data/compare', 'data/ai']) fs.mkdirSync(path.join(root, dir), { recursive: true });
   assert.throws(() => stageStatic({ root, outDir }), /Required runtime file is missing/);
   assert(!fs.existsSync(outDir));
 });

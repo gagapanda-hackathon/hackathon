@@ -142,7 +142,7 @@ test('original MCP initialize/tools/list contracts still expose all three read-o
   assert.equal(init.result.serverInfo.name, 'jiangshan-atlas-mcp');
   const list = handleJsonRpcRequest(runtime, { id: 2, method: 'tools/list' });
   assert.deepEqual(list.result.tools.slice(0, 3).map(t => t.name), ['inspect_place', 'inspect_person', 'search_atlas']);
-  assert.deepEqual(list.result.tools.slice(3).map(t => t.name), ['list_experiments', 'run_experiment', 'compare_periods', 'get_evidence', 'get_learning_summary']);
+  assert.deepEqual(list.result.tools.slice(3).map(t => t.name), ['list_experiments', 'run_experiment', 'compare_periods', 'get_evidence', 'get_learning_summary', 'locate_place']);
 });
 
 test('all 224 snapshots load after modern province integration', async () => {

@@ -7,6 +7,7 @@ __pycache__/
 .env
 .env.*
 !.env.example
+server/ai/model.json
 *.py[cod]
 _snap_skill_tmp_*.html
 .DS_Store

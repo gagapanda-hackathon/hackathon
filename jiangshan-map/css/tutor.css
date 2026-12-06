@@ -1,34 +1,79 @@
-.tutor-panel { left: 16px; right: auto; top: 96px; width: min(370px, calc(100% - 32px)); height: min(720px, calc(100% - 120px)); max-height: calc(100% - 120px); display: flex; flex-direction: column; overflow: hidden; z-index: 26; }
-.tutor-panel .compare-heading, .tutor-panel form, .tutor-panel > details, .tutor-panel > p, .tutor-shortcuts { flex: 0 0 auto; }
-.tutor-panel > p { margin: 6px 0; }
-.tutor-shortcuts { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
-.tutor-shortcuts button { padding: 5px 8px; font-size: 12px; }
-.tutor-context { display: grid; grid-template-columns: 85px minmax(0, 1fr); gap: 8px; }
-.tutor-learning-toggle { display: flex; align-items: center; gap: 6px; min-height: 44px; }
-.tutor-panel > details[open] { max-height: 160px; overflow: auto; flex-shrink: 1; }
-.tutor-panel > details { margin: 4px 0; padding-top: 4px; }
-.tutor-panel > details > summary { min-height: 26px; }
-.tutor-context label { display: grid; min-width: 0; }
-.tutor-context input { width: 100%; }
-#tutor-log { flex: 1; min-height: 80px; overflow: auto; overscroll-behavior: contain; padding: 6px 2px; }
-#tutor-log article { margin: 10px 0 16px; padding: 10px; border: 1px solid var(--hairline); border-radius: 8px; overflow-wrap: anywhere; }
+.tutor-panel { left: 16px; right: auto; top: 96px; width: min(380px, calc(100% - 32px)); height: min(720px, calc(100% - 120px)); max-height: calc(100% - 120px); display: flex; flex-direction: column; gap: 8px; overflow: hidden; z-index: 26; }
+.tutor-panel .compare-heading { flex: 0 0 auto; margin-bottom: 2px; }
+.tutor-heading-actions { display: flex; align-items: center; gap: 4px; }
+.tutor-heading-actions button { width: 30px; height: 30px; display: grid; place-items: center; font-size: 15px; line-height: 1; border: 1px solid transparent; border-radius: 6px; background: none; color: var(--text-main); }
+.tutor-heading-actions button:hover, .tutor-heading-actions button:focus-visible { background: #e9dfcf; }
+#tutor-settings-open[aria-expanded="true"] { background: #e9dfcf; border-color: var(--hairline); }
+.tutor-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.tutor-model-chip { flex: 0 0 auto; font-size: 11px; padding: 1px 6px; border: 1px solid var(--hairline); border-radius: 999px; color: var(--text-secondary); white-space: nowrap; }
+.tutor-body { position: relative; display: flex; flex: 1 1 auto; min-height: 0; }
+#tutor-log { flex: 1 1 auto; min-height: 80px; overflow: auto; overscroll-behavior: contain; padding: 2px; }
+/* The drawn scrollbar replaces the native paint; the native one is hidden but still scrollable. */
+#tutor-log.tutor-log-custom-scroll { scrollbar-width: none; -ms-overflow-style: none; }
+#tutor-log.tutor-log-custom-scroll::-webkit-scrollbar { width: 0; height: 0; }
+.tutor-scrollbar { position: absolute; top: 0; right: 0; width: 9px; height: 100%; border-radius: 999px; touch-action: none; }
+.tutor-scrollbar.is-hidden { display: none; }
+.tutor-scrollbar-thumb { width: 5px; margin-left: 2px; border-radius: 999px; background: #b9ac97; opacity: .65; transition: opacity .16s ease, background-color .16s ease, width .16s ease; cursor: grab; will-change: transform; }
+.tutor-scrollbar:hover .tutor-scrollbar-thumb, .tutor-scrollbar.is-dragging .tutor-scrollbar-thumb { opacity: 1; background: #8c8174; width: 7px; margin-left: 1px; }
+.tutor-scrollbar.is-dragging .tutor-scrollbar-thumb { cursor: grabbing; }
+#tutor-log article { margin: 8px 0 12px; padding: 9px 10px; border: 1px solid var(--hairline); border-radius: 8px; overflow-wrap: anywhere; }
 .tutor-user { background: #e9dfcf; }
 .tutor-answer { background: #f8f5ee; }
 .tutor-answer p { margin: 6px 0; }
-.tutor-answer-text { white-space: pre-wrap; line-height: 1.75; }
+.tutor-answer-text { white-space: pre-wrap; line-height: 1.7; }
 .tutor-mode, .tutor-next-task { color: var(--vermilion); font-weight: 600; }
-.tutor-evidence-card { border-left: 2px solid #8c8174; padding: 4px 8px; margin: 8px 0; }
+.tutor-sources { display: flex; flex-wrap: wrap; gap: 4px; margin: 2px 0 4px; }
+.tutor-tools { list-style: none; display: grid; gap: 3px; margin: 2px 0 6px; padding: 0; font-size: 12px; color: var(--text-secondary); }
+.tutor-tools:empty { display: none; }
+.tutor-tool { display: flex; align-items: baseline; gap: 6px; }
+.tutor-tool-dot { font-size: 14px; line-height: 1; }
+.tutor-tool[data-state="running"] .tutor-tool-dot { animation: tutor-pulse 1.1s ease-in-out infinite; color: var(--vermilion); }
+.tutor-tool[data-state="error"] { color: var(--vermilion); }
+.tutor-tool[data-state="missing"] .tutor-tool-note { opacity: .8; }
+.tutor-tool-note { color: var(--text-secondary); }
+.tutor-answer-text.tutor-streaming::after { content: '▍'; margin-left: 2px; animation: tutor-pulse 1.1s ease-in-out infinite; color: var(--vermilion); }
+@keyframes tutor-pulse { 50% { opacity: .2; } }
+.tutor-source-chip { max-width: 100%; font-size: 11px; padding: 1px 6px; border-radius: 999px; border: 1px solid var(--hairline); background: none; color: var(--text-main); cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tutor-evidence-card { border-left: 2px solid #8c8174; padding: 4px 8px; margin: 6px 0; }
 .tutor-evidence-card a { color: var(--vermilion); }
-.tutor-online-toggle { display: flex; align-items: center; gap: 6px; min-height: 44px; font-size: 13px; cursor: pointer; }
-.tutor-research button { display: block; max-width: 100%; min-height: 44px; margin-top: 6px; white-space: normal; text-align: left; }
-.tutor-uncertainty { padding: 4px 0; color: var(--text-secondary); font-size: 12px; }
-.tutor-questions { display: grid; gap: 6px; margin: 8px 0; }
-.tutor-questions button { text-align: left; }
-.tutor-panel textarea { display: block; width: 100%; min-height: 60px; max-height: 150px; resize: vertical; padding: 7px; background: var(--bg-parchment); color: var(--text-main); border: 1px solid #afa395; border-radius: 6px; font: inherit; }
-.tutor-form-actions { display: flex; gap: 8px; margin-top: 6px; }
-.tutor-form-actions button { flex: 1; }
-#tutor-status { min-height: 32px; font-size: 12px; color: var(--text-secondary); }
-.tutor-panel .tutor-context input { min-height: 36px; border: 1px solid #afa395; border-radius: 6px; padding: 6px; background: var(--bg-parchment); color: var(--text-main); }
+.tutor-evidence-card p { margin: 3px 0; }
+.tutor-research button { display: block; max-width: 100%; min-height: 36px; margin-top: 6px; white-space: normal; text-align: left; }
+.tutor-uncertainty { padding: 3px 0; color: var(--text-secondary); font-size: 12px; }
+.tutor-questions { display: grid; gap: 6px; margin: 6px 0; }
+.tutor-questions button, .tutor-answer > button { text-align: left; font-size: 12px; }
+#tutor-empty { position: absolute; inset: 0; display: none; align-content: start; gap: 6px; padding: 6px 2px; }
+#tutor-log:empty + #tutor-empty { display: grid; }
+.tutor-panel[aria-busy="true"] #tutor-empty { display: none; }
+.tutor-empty-title { margin: 0 0 2px; font-size: 12px; color: var(--text-secondary); }
+#tutor-empty button { text-align: left; font-size: 12px; padding: 8px 10px; border: 1px dashed var(--hairline); border-radius: 8px; background: transparent; color: var(--text-main); }
+#tutor-empty button:hover, #tutor-empty button:focus-visible { background: #efe7d8; }
+#tutor-form { flex: 0 0 auto; }
+.tutor-panel textarea { display: block; width: 100%; min-height: 52px; max-height: 120px; resize: vertical; padding: 7px; background: var(--bg-parchment); color: var(--text-main); border: 1px solid #afa395; border-radius: 6px; font: inherit; }
+.tutor-form-actions { display: flex; gap: 6px; margin-top: 6px; }
+#tutor-send { flex: 1 1 auto; }
+#tutor-status { flex: 0 0 auto; margin: 0; font-size: 12px; line-height: 1.5; color: var(--text-secondary); }
+#tutor-status:empty { display: none; }
+.tutor-sheet { position: absolute; inset: 0; z-index: 8; display: flex; flex-direction: column; gap: 8px; padding: 12px; background: var(--bg-parchment); }
+.tutor-sheet[hidden] { display: none; }
+.tutor-sheet-head { display: flex; align-items: center; justify-content: space-between; flex: 0 0 auto; }
+.tutor-sheet-head button { font-size: 12px; padding: 4px 8px; border: 1px solid var(--hairline); border-radius: 6px; background: none; color: var(--text-main); }
+.tutor-sheet-body { display: grid; gap: 10px; overflow: auto; align-content: start; }
+.tutor-field-group { display: grid; gap: 6px; padding-top: 8px; border-top: 1px solid var(--hairline); }
+.tutor-field-group h3 { margin: 0; font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+.tutor-field-group > p { margin: 0; }
+.tutor-field-group label { display: grid; gap: 3px; font-size: 12px; color: var(--text-secondary); }
+.tutor-field-group input:not([type="checkbox"]), .tutor-field-group select { width: 100%; min-height: 34px; padding: 4px 6px; border: 1px solid #afa395; border-radius: 6px; background: var(--bg-parchment); color: var(--text-main); font: inherit; font-size: 13px; }
+.tutor-context-details > summary { min-height: 24px; font-size: 12px; color: var(--text-secondary); }
+.tutor-field-group .tutor-context { grid-template-columns: 1fr 1fr; gap: 8px; padding: 2px 0 0; }
+.tutor-toggle { display: flex !important; align-items: center; gap: 6px; min-height: 30px; font-size: 13px; color: var(--text-main); cursor: pointer; }
+.tutor-toggle input { width: 15px; height: 15px; margin: 0; }
+.tutor-sheet-actions { display: grid; gap: 6px; grid-template-columns: 1fr 1fr; }
+.tutor-sheet-actions-triple { grid-template-columns: 1.4fr 0.8fr 0.8fr; }
+.tutor-sheet-grid { display: grid; gap: 6px; grid-template-columns: repeat(3, 1fr); }
+#tutor-model-result { margin: 0; min-height: 0; }
+#tutor-model-result:empty { display: none; }
+#tutor-model-result[data-ok="false"] { color: var(--vermilion); }
+.tutor-sheet-grid button, .tutor-sheet-actions button { min-height: 36px; font-size: 12px; }
 #viewport-frame.has-tutor-open #compare-panel, #viewport-frame.has-tutor-open #experiment-panel,
 #viewport-frame.has-poetry-open #compare-panel, #viewport-frame.has-poetry-open #experiment-panel { visibility: hidden; pointer-events: none; }
 #workspace-status:empty { display: none; }
@@ -38,14 +83,14 @@
   .academic-long { display: none; }
   .academic-short { display: inline; }
   #nav-bar .control-strip :is(#act-compare, #act-experiments, #act-tutor, #act-poetry) { padding-inline: 6px; font-size: 11px; }
-  .tutor-panel { left: 8px; right: 8px; top: auto; bottom: 12px; width: calc(100% - 16px); height: 90%; max-height: 90%; padding: 10px 12px; }
+  .tutor-panel { left: 8px; right: 8px; top: auto; bottom: 8px; width: calc(100% - 16px); height: 92%; max-height: 92%; padding: 10px 12px; }
   #viewport-frame.has-tutor-open #compare-panel, #viewport-frame.has-tutor-open #experiment-panel { visibility: hidden; pointer-events: none; }
   .tutor-panel .compare-heading h2 { font-size: 19px; }
-  .tutor-panel > .compare-note { display: none; }
+  .tutor-panel { gap: 6px; }
   .tutor-panel #tutor-log { min-height: 32px; }
-  .tutor-panel #tutor-status { max-height: 38px; overflow: auto; min-height: 30px; }
-  .tutor-shortcuts { gap: 4px; margin: 4px 0; }
-  .tutor-shortcuts button, .tutor-form-actions button { min-height: 44px; }
+  #tutor-status { max-height: 40px; overflow: auto; }
+  .tutor-form-actions button, #tutor-empty button, .tutor-sheet-grid button, .tutor-sheet-actions button { min-height: 40px; }
+  #tutor-settings-open, #tutor-close { width: 36px; height: 36px; }
   .tutor-panel textarea { height: 48px; min-height: 48px; max-height: 80px; font-size: 16px; }
   #nav-bar .control-strip { min-width: 0; max-width: calc(100vw - 90px); overflow-x: auto; justify-content: flex-start; scrollbar-width: thin; }
   #nav-bar .control-strip > * { flex-shrink: 0; }
@@ -54,3 +99,47 @@
   .tutor-panel { position: fixed; top: 8px; bottom: 8px; height: calc(100dvh - 16px); max-height: calc(100dvh - 16px); overflow-y: auto; }
   #tutor-log { flex: 1 0 80px; }
 }
+
+/* Native controls are replaced with drawn ones: <select> loses its OS chrome and gains our own caret. */
+.tutor-field-group select {
+  appearance: none; -webkit-appearance: none; -moz-appearance: none;
+  padding-right: 26px; cursor: pointer;
+  background-image:
+    linear-gradient(45deg, transparent 50%, #8c8174 50%),
+    linear-gradient(135deg, #8c8174 50%, transparent 50%);
+  background-position: right 14px center, right 9px center;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+}
+.tutor-field-group select:focus-visible { outline: 2px solid var(--vermilion); outline-offset: 1px; }
+.tutor-field-group input:not([type="checkbox"]):focus-visible,
+.tutor-panel textarea:focus-visible { outline: 2px solid var(--vermilion); outline-offset: 1px; }
+
+/* Evidence, research and trace details: replace the triangle marker with a drawn caret. */
+.tutor-answer details > summary, .tutor-context-details > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; gap: 6px;
+  font-size: 12px; color: var(--text-secondary); min-height: 26px;
+}
+.tutor-answer details > summary::-webkit-details-marker,
+.tutor-context-details > summary::-webkit-details-marker { display: none; }
+.tutor-answer details > summary::before, .tutor-context-details > summary::before {
+  content: ''; width: 0; height: 0; flex: 0 0 auto;
+  border-left: 4px solid currentColor; border-top: 3.5px solid transparent; border-bottom: 3.5px solid transparent;
+  transition: transform .15s ease;
+}
+.tutor-answer details[open] > summary::before, .tutor-context-details[open] > summary::before { transform: rotate(90deg); }
+
+/* Links open the source; they read as text with a hairline underline rather than a blue browser default. */
+.tutor-answer a, .tutor-research a { color: var(--vermilion); text-decoration: none; border-bottom: 1px solid rgba(140, 129, 116, .45); }
+.tutor-answer a:hover, .tutor-research a:hover { border-bottom-color: var(--vermilion); }
+
+/* Progress and range-style widgets are not used here, but any stray one still follows the theme. */
+.tutor-panel progress { accent-color: var(--vermilion); }
+
+/* The custom scrollbar is the only scroll affordance; the settings sheet gets one too. */
+.tutor-sheet-body { scrollbar-width: none; -ms-overflow-style: none; }
+.tutor-sheet-body::-webkit-scrollbar { width: 0; height: 0; }
+.tutor-sheet-scroll { position: absolute; top: 0; right: 0; width: 9px; height: 100%; touch-action: none; }
+.tutor-sheet-scroll.is-hidden { display: none; }
+.tutor-sheet-scroll-thumb { width: 5px; margin-left: 2px; border-radius: 999px; background: #b9ac97; opacity: .65; cursor: grab; }
+.tutor-sheet-scroll:hover .tutor-sheet-scroll-thumb { opacity: 1; background: #8c8174; }

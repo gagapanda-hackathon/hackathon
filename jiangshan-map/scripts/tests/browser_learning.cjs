@@ -40,11 +40,11 @@ async function main() {
       await until('Boolean(document.getElementById("learning-task"))'); await complete('experiment');
       assert.equal(await evaluate('AtlasLearning.getState().totalTasks'), 3);
       await evaluate('atlasAPI.askTutor({message:"苏轼",context:{year:1080},research:{enabled:false}})');
-      let sent = JSON.parse(requests.filter(r=>r.url.endsWith('/api/ai/tutor')).at(-1).postData);
+      let sent = JSON.parse(requests.filter(r=>r.url.includes('/api/ai/tutor')).at(-1).postData);
       assert.equal(sent.learner, undefined, 'summary upload must be opt-in');
       await evaluate('document.getElementById("tutor-learning-summary").checked=true');
       await evaluate('atlasAPI.askTutor({message:"苏轼",context:{year:1080},research:{enabled:false}})');
-      sent = JSON.parse(requests.filter(r=>r.url.endsWith('/api/ai/tutor')).at(-1).postData);
+      sent = JSON.parse(requests.filter(r=>r.url.includes('/api/ai/tutor')).at(-1).postData);
       assert(sent.learner.skills.length > 0 && sent.learner.skills.length <= 6);
       assert(sent.learner.skills.every(s=>Object.keys(s).sort().join() === 'id,mastery'));
       for (const value of ['recentTasks','learnerKey','totalTasks','updatedAt']) assert(!JSON.stringify(sent.learner).includes(value));

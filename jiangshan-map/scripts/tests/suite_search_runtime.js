@@ -1163,6 +1163,7 @@ async function runSearchRuntimeSuite(ctx) {
               'compare_periods',
               'get_evidence',
               'get_learning_summary',
+              'locate_place',
             ]
           );
           const fanyangRes = JSON.parse(mcpLines[2].result.content[0].text);

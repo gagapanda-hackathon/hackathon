@@ -32,7 +32,7 @@ jobs:
         with:
           node-version: '24'
       - run: node scripts/check_distribution.cjs
-      - run: node --test scripts/tests/compare.test.cjs scripts/tests/experiments.test.cjs scripts/tests/tutor.test.cjs scripts/tests/tutor_research.test.cjs scripts/tests/integration.test.cjs scripts/tests/distribution.test.cjs scripts/tests/poetry.test.cjs scripts/tests/unified_app.test.cjs scripts/tests/learning.test.cjs
+      - run: node --test scripts/tests/compare.test.cjs scripts/tests/experiments.test.cjs scripts/tests/tutor.test.cjs scripts/tests/tutor_research.test.cjs scripts/tests/integration.test.cjs scripts/tests/distribution.test.cjs scripts/tests/poetry.test.cjs scripts/tests/unified_app.test.cjs scripts/tests/learning.test.cjs scripts/tests/tutor_model.test.cjs scripts/tests/tutor_stream.test.cjs scripts/tests/tutor_chat.test.cjs
       - run: node scripts/validate_atlas.js
 
   build:
