@@ -59,6 +59,7 @@
   const AUTOPLAY_TICK_MS = 280;
   const AUTOPLAY_EVENT_TICKS = 4;
   const AUTOPLAY_MAP_CHANGE_TICKS = 10;
+  const DYNASTY_TRANSITION_MS = 1500;
   const PERSON_AUTOPLAY_STEP_MS = 2600;
   const PLAY_SPEED_STEPS = [1, 2, 4, 0.5];
 
@@ -4997,6 +4998,7 @@
         this._suspendedGenealogy = nextSuspended;
       }
       const mIdx = (dynasty.milestones || []).indexOf(m);
+      if (opts?.fromEventClick && mIdx === 0) this._showDynastyTransition(dynasty);
       if (!isAuto && this.dismissedCalloutIds && mIdx >= 0) {
         this.dismissedCalloutIds.delete(`${dynasty.key}:${mIdx}`);
       }
@@ -6178,7 +6180,9 @@
             this.stopAutoplay();
             if (window.innerWidth <= 900 && this.mobileChronicleOpen) this.toggleMobileChronicle(false);
             this.jumpToYear(ev.year);
-            if (ev.milestone && ev.dynasty) this.openMilestoneBalloon(ev.dynasty, ev.milestone);
+            if (ev.milestone && ev.dynasty) {
+              this.openMilestoneBalloon(ev.dynasty, ev.milestone, { fromEventClick: true });
+            }
             if (ev.coord) this._panToward(ev.coord[0], ev.coord[1]);
           });
           ul.appendChild(li);
@@ -6795,7 +6799,7 @@
           this._suppressChronicleAutoScroll = true;
           try {
             this.jumpToYear(targetY);
-            this.openMilestoneBalloon(dynasty, m);
+            this.openMilestoneBalloon(dynasty, m, { fromEventClick: true });
           } finally {
             this._suppressChronicleAutoScroll = false;
           }
@@ -7115,7 +7119,7 @@
         const r = (hold && hold.z) || !(rect && rect.width) ? track.getBoundingClientRect() : rect;
         let y = Math.max(this.minYear, Math.min(this.maxYear, this._progressToYear((cx - r.left) / r.width)));
         if (y === 0) y = this.year < 0 ? 1 : -1;
-        if (!skip || y !== this.year) this.jumpToYear(y);
+        if (!skip || y !== this.year) this.jumpToYear(y, { fromScrubber: true });
       };
       const panStep = () => {
         panRaf = null;
@@ -7631,7 +7635,8 @@
       if (this._syncSearchClearBtn) this._syncSearchClearBtn();
     }
 
-    jumpToYear(targetYear) {
+    jumpToYear(targetYear, { fromScrubber = false } = {}) {
+      if (!fromScrubber) this._clearDynastyTransition();
       let y = Math.max(this.minYear, Math.min(this.maxYear, Math.round(targetYear)));
       if (y === 0) y = this.year < 0 ? 1 : -1;
       const prevIdx = this.dynastyIdx;
@@ -7705,6 +7710,7 @@
       }
       this._revealScrubberYear();
       this._syncScrubberUi();
+      if (fromScrubber && prevIdx !== this.dynastyIdx) this._showDynastyTransition(cur);
       const preserveScroll = Boolean(this._preserveGenealogyScrollOnce);
       this._preserveGenealogyScrollOnce = false;
       const genCard = this._id('genealogy-card');
@@ -7890,6 +7896,29 @@
     }
 
     // ---------------- Autoplay ----------------
+    _clearDynastyTransition() {
+      this._dynastyTransition?.remove();
+      this._dynastyTransition = null;
+    }
+
+    _showDynastyTransition(dynasty, duration = DYNASTY_TRANSITION_MS) {
+      if (!this.viewportFrame || !dynasty) return;
+      this._clearDynastyTransition();
+      const overlay = document.createElement('div');
+      overlay.className = 'dynasty-transition';
+      overlay.setAttribute('aria-hidden', 'true');
+      overlay.style.setProperty('--dynasty-transition-duration', `${duration}ms`);
+      const title = document.createElement('span');
+      title.lang = this.locale === 'en' ? 'en' : 'zh';
+      title.textContent = this.dynastyName(dynasty);
+      overlay.appendChild(title);
+      overlay.addEventListener('animationend', () => {
+        if (this._dynastyTransition === overlay) this._clearDynastyTransition();
+      }, { once: true });
+      this._dynastyTransition = overlay;
+      this.viewportFrame.appendChild(overlay);
+    }
+
     _autoplayIntervalMs() {
       const speed = Number(this.playSpeed) > 0 ? Number(this.playSpeed) : 1;
       return Math.max(20, Math.round(AUTOPLAY_TICK_MS / speed));
@@ -8054,14 +8083,20 @@
       }
       const stop = this._autoplayStops().find((s) => s.year > this.year);
       const next = stop ? Math.min(stop.year, this.maxYear) : this.maxYear;
+      const previousDynasty = this.dynastyIdx;
       // This tick already counts as the first beat on the new node; a camera pan inside
       // jumpToYear may raise playHoldTicks further (see _syncAutoMilestoneBalloon).
       this.playHoldTicks = (stop && stop.hold ? AUTOPLAY_MAP_CHANGE_TICKS : AUTOPLAY_EVENT_TICKS) - 1;
       this.jumpToYear(next === 0 ? 1 : next);
+      if (this.dynastyIdx !== previousDynasty) {
+        const duration = Math.min(DYNASTY_TRANSITION_MS, this.playHoldTicks * this._autoplayIntervalMs());
+        this._showDynastyTransition(this.dynasties[this.dynastyIdx], duration);
+      }
     }
 
     stopAutoplay() {
       this.playing = false;
+      this._clearDynastyTransition();
       if (this.playInterval) {
         clearInterval(this.playInterval);
         this.playInterval = null;
@@ -12010,11 +12045,12 @@
                 !this.milestoneBalloon.classList.contains('is-hidden');
               if (alreadyOpen) {
                 this._openGenealogy(targetCoord[0], targetCoord[1]);
+                if (mIdx === 0) this._showDynastyTransition(cur);
                 return;
               }
               this.stopAutoplay();
               this.jumpToYear(this._clampYearToDynasty(cur, m.year));
-              this.openMilestoneBalloon(cur, m, { isAuto: false, siteIdx: pinSiteIdx });
+              this.openMilestoneBalloon(cur, m, { fromEventClick: true, siteIdx: pinSiteIdx });
               this._panToward(pinCoord[0], pinCoord[1]);
               if (
                 window.innerWidth > 900 &&

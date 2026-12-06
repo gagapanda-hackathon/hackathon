@@ -1705,12 +1705,16 @@ async function runCartographyUiSuite(ctx) {
     ctrl.closeMilestoneBalloon = () => {};
     ctrl._syncAutoMilestoneBalloon = () => {};
     const visited = [];
+    const transitions = [];
+    ctrl._showDynastyTransition = (dynasty) => transitions.push([ctrl.year, dynasty.key]);
+    const expectedTransitions = Array.from(dynasties).slice(1).map((dynasty) => [dynasty.fromYear, dynasty.key]);
     ctrl.jumpToYear = function (y) {
       this.year = y;
       this.dynastyIdx = this._findDynastyIndex(y);
       visited.push(y);
     };
     ctrl.year = ctrl.minYear;
+    ctrl.dynastyIdx = ctrl._findDynastyIndex(ctrl.year);
     ctrl.startAutoplay();
     const stops = proto._autoplayStops.call(ctrl).filter((s) => s.year > ctrl.minYear);
     const stopYears = new Set(stops.map((s) => s.year));
@@ -1722,6 +1726,7 @@ async function runCartographyUiSuite(ctx) {
       yearTicks.set(ctrl.year, (yearTicks.get(ctrl.year) || 0) + 1);
     }
     assert(!ctrl.playing && ctrl.year === ctrl.maxYear, `Autoplay must stop at ${ctrl.maxYear}, got ${ctrl.year}`);
+    assert.deepStrictEqual(transitions, expectedTransitions, 'Autoplay shows a title only when entering a new dynasty');
 
     const missed = stops.filter((s) => !visited.includes(s.year)).map((s) => s.year);
     assert.strictEqual(missed.length, 0, `Autoplay skipped event nodes ${missed.slice(0, 8).join(', ')}`);
@@ -1871,7 +1876,9 @@ async function runCartographyUiSuite(ctx) {
     assert.strictEqual(balloonOpenCalls, 0, 'Pure-territory stepping must not open milestone balloon');
 
     visited.length = 0;
+    transitions.length = 0;
     ctrl.year = ctrl.minYear;
+    ctrl.dynastyIdx = ctrl._findDynastyIndex(ctrl.year);
     ctrl.startAutoplay();
     totalTicks = 0;
     while (ctrl.playing && totalTicks < 20000) {
@@ -1879,6 +1886,8 @@ async function runCartographyUiSuite(ctx) {
       totalTicks++;
     }
     assert(!ctrl.playing && ctrl.year === ctrl.maxYear, `Pure-territory autoplay must reach ${ctrl.maxYear}, got ${ctrl.year}`);
+    assert.deepStrictEqual(transitions, expectedTransitions, 'Territory-only autoplay also shows each dynasty transition');
+    delete ctrl._showDynastyTransition;
     const tMissed = tStops.filter((s) => !visited.includes(s.year)).map((s) => s.year);
     assert.strictEqual(tMissed.length, 0, `Pure-territory autoplay skipped stops ${tMissed.slice(0, 8).join(', ')}`);
     const tStrays = visited.filter((y) => !tStopYears.has(y) && y !== ctrl.maxYear);
@@ -1958,7 +1967,8 @@ async function runCartographyUiSuite(ctx) {
       _recordGestureClick: () => {},
       stopAutoplay: () => {},
       _clearQuickSearchInput: () => {},
-      jumpToYear(y) {
+      jumpToYear(y, opts) {
+        assert.equal(opts?.fromScrubber, true, 'Timeline pointer seeks must allow dynasty transitions');
         this.year = y;
         jumps.push(y);
       },

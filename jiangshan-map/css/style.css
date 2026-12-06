@@ -543,6 +543,48 @@ h2 {
   contain: layout style;
 }
 
+.dynasty-transition {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  display: grid;
+  place-items: center;
+  padding: 6%;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, rgba(40, 28, 19, 0.74), rgba(40, 28, 19, 0.32) 55%, transparent 84%);
+  animation: dynasty-transition-fade var(--dynasty-transition-duration) ease both;
+}
+
+.dynasty-transition > span {
+  min-width: 0;
+  color: #fff5df;
+  font: 700 clamp(3.25rem, 19vw, 16rem) / 1.05 var(--calligraphy-stack);
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  text-shadow: 0 3px 18px rgba(36, 22, 12, 0.68), 0 1px 0 #c69568;
+  animation: dynasty-transition-title var(--dynasty-transition-duration) ease-out both;
+}
+
+.dynasty-transition > span:lang(en) {
+  font: 600 clamp(2.25rem, 8vw, 7rem) / 1.05 var(--serif-stack);
+}
+
+@keyframes dynasty-transition-fade {
+  0%, 100% { opacity: 0; }
+  16%, 68% { opacity: 1; }
+}
+
+@keyframes dynasty-transition-title {
+  from { transform: translateY(0.1em) scale(0.94); }
+  38%, to { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dynasty-transition { animation-timing-function: step-end; }
+  .dynasty-transition > span { animation: none; }
+}
+
 #atlas-svg {
   /* Keep map glyphs on local fonts: resizing SVG text backed by the segmented
      CJK web fonts is expensive in Chrome. UI/chronicle fonts stay unchanged. */
