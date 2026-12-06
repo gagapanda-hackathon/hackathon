@@ -6,7 +6,7 @@ const path = require('node:path');
 const os = require('node:os');
 const { spawnSync } = require('node:child_process');
 const { assertPublicDistribution } = require('../check_distribution.cjs');
-const { buildAcademic } = require('../build_local_academic.cjs');
+const { buildAcademic, defaultAcademicSource } = require('../build_local_academic.cjs');
 const { stageStatic } = require('../stage_static.cjs');
 const { assertLocalBinding } = require('../../server/ai/tutor_gateway.cjs');
 const Compare = require('../../js/atlas_compare');
@@ -41,7 +41,7 @@ test('prefecture comparison remains disabled publicly and is explicit in the aca
   assert(Compare.limitationsFor(local).some(s => s.includes('不得再分发')));
 });
 test('academic build combines real source geometry with shared APIs and is rejected by the public packager', {
-  skip: !fs.existsSync(path.resolve(ROOT, '../hackathon-main/jiangshan-map/data/atlas/index.json')) && 'Academic input is local and is not redistributed in public CI'
+  skip: !fs.existsSync(path.join(defaultAcademicSource(), 'data/atlas/prefecture_baseline.json')) && 'Academic input is local and is not redistributed in public CI'
 }, () => {
   const outDir = path.join(temp(), 'academic'), report = buildAcademic({ outDir });
   assert.equal(report.distribution, 'local-academic'); assert.equal(report.sourceFeatures, 3702); assert(report.sourceLayers > 0);

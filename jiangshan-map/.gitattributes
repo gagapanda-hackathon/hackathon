@@ -1,6 +1,9 @@
 # Keep text files normalized to LF across macOS, Linux, and Windows
 * text=auto eol=lf
 
+# Windows command launchers require CRLF for cmd.exe parsing.
+*.cmd text eol=crlf
+
 # Collapse generated bundles in GitHub PR diffs
 js/atlas_snapshots.js linguist-generated=true
 js/atlas_boot.js linguist-generated=true

@@ -84,7 +84,7 @@ test('模型分析端点保留现有地图与导师处理器并验证响应', as
     method: 'POST', headers: { 'Content-Type': 'application/json', ...(origin && { origin }) },
     body: JSON.stringify(sample)
   });
-  assert.match(await (await fetch(base)).text(), /assets\/poetry\/panel\.js/);
+  assert.match(await (await fetch(base)).text(), /js\/atlas_workspace_boot\.js/);
   assert.equal((await fetch(base + '/api/ai/health')).status, 200);
   assert.equal((await analyze('https://example.com')).status, 403);
   const response = await analyze();

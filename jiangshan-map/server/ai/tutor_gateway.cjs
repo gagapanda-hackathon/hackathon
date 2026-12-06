@@ -6,6 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { AtlasDomainService } = require('../atlas_domain.cjs');
 const Core = require('../../js/atlas_tutor_core');
+const Research = require('../../js/atlas_tutor_research');
 const ROOT = path.resolve(__dirname, '../..');
 class HttpError extends Error {
   constructor(status, code, message) { super(message); Object.assign(this, { status, code }); }
@@ -21,7 +22,8 @@ function fromEnvironment(env = process.env) {
     provider: env.AI_PROVIDER || '', model: env.AI_MODEL || '', apiKey: env.AI_API_KEY || '', apiBaseUrl: env.AI_API_BASE_URL || '',
     timeoutMs: configuredNumber(env.AI_REQUEST_TIMEOUT_MS, 12000, 100, 12000),
     rateLimit: configuredNumber(env.AI_RATE_LIMIT_PER_MINUTE, 20, 1, 120),
-    publicBaseUrl: env.ATLAS_PUBLIC_BASE_URL || '', trustProxy: env.AI_TRUST_PROXY === '1' };
+    publicBaseUrl: env.ATLAS_PUBLIC_BASE_URL || '', trustProxy: env.AI_TRUST_PROXY === '1',
+    researchEnabled: env.AI_WEB_SEARCH !== '0', researchTimeoutMs: configuredNumber(env.AI_WEB_TIMEOUT_MS, 3500, 100, 4000) };
 }
 function json(res, status, value, headers = {}) {
   if (res.destroyed || res.writableEnded) return;
@@ -99,7 +101,7 @@ async function modelReply(grounded, config, fetchImpl, signal, endpoint) {
 function staticAsset(req, res, rootDir, pathname) {
   if (!['GET', 'HEAD'].includes(req.method)) return false;
   if (pathname === '/') pathname = '/index.html';
-  const allowed = ['/index.html', '/manifest.webmanifest', '/robots.txt', '/sitemap.xml', '/llms.txt'].includes(pathname) || /^\/(js|css|assets|topics|geojson)\//.test(pathname) || /^\/data\/(sources|experiments|compare)\//.test(pathname);
+  const allowed = ['/index.html', '/app-release.json', '/manifest.webmanifest', '/robots.txt', '/sitemap.xml', '/llms.txt'].includes(pathname) || /^\/(js|css|assets|topics|geojson)\//.test(pathname) || /^\/data\/(sources|experiments|compare)\//.test(pathname);
   const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.xml': 'application/xml', '.txt': 'text/plain', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg' };
   const target = path.resolve(rootDir, '.' + pathname);
   if (!allowed || !types[path.extname(target)] || !target.startsWith(rootDir + path.sep)) return false;
@@ -114,13 +116,17 @@ function staticAsset(req, res, rootDir, pathname) {
 function createTutorServer(options = {}) {
   const config = { provider: '', model: '', apiKey: '', apiBaseUrl: '', timeoutMs: 12000, rateLimit: 20, publicBaseUrl: '', trustProxy: false, ...options };
   const endpoint = providerEndpoint(config), fetchImpl = options.fetchImpl || fetch;
+  const research = Research.createClient({ enabled: config.researchEnabled !== false, timeoutMs: config.researchTimeoutMs,
+    fetchImpl: (url, init) => (options.researchFetchImpl || fetch)(url, { ...init,
+      headers: { ...init.headers, 'User-Agent': 'JiangshanAtlas/2.0 (educational source lookup; https://github.com/gagapanda/hackathon)' } }) });
   const allowedOrigin = config.publicBaseUrl ? new URL(config.publicBaseUrl).origin : null;
   const rates = new Map(); let active = 0, domain = options.domain || null;
   const server = http.createServer(async (req, res) => {
     let url;
     try { url = new URL(req.url, 'http://localhost'); url.pathname = decodeURIComponent(url.pathname); }
     catch (_) { json(res, 400, { error: { code: 'INVALID_URL', message: '请求地址无效。' } }); return; }
-    if (req.method === 'GET' && url.pathname === '/api/ai/health') { json(res, 200, { status: 'ok', mode: endpoint ? 'model' : 'rules', providerConfigured: Boolean(endpoint) }); return; }
+    if (req.method === 'GET' && url.pathname === '/api/ai/health') { json(res, 200, { status: 'ok', mode: endpoint ? 'model' : 'rules', providerConfigured: Boolean(endpoint),
+      researchAvailable: config.researchEnabled !== false, localAnswersAvailable: true }); return; }
     if (url.pathname !== '/api/ai/tutor') {
       if (options.serveStatic && staticAsset(req, res, ROOT, url.pathname)) return;
       json(res, 404, { error: { code: 'NOT_FOUND', message: '未提供该接口。' } }); return;
@@ -141,6 +147,7 @@ function createTutorServer(options = {}) {
     if (slot.count > config.rateLimit || active >= 4) { json(res, 429, { error: { code: 'RATE_LIMITED', message: '请求过于频繁，请稍后重试或使用本地提示。' } }, { 'Retry-After': String(Math.max(1, Math.ceil((slot.until - now) / 1000))) }); req.resume(); return; }
     active++;
     const controller = new AbortController();
+    const started = Date.now();
     const deadline = setTimeout(() => controller.abort(), config.timeoutMs);
     const cancel = () => { if (!res.writableEnded) controller.abort(); };
     res.on('close', cancel);
@@ -150,13 +157,25 @@ function createTutorServer(options = {}) {
         try { Core.validateRequest(body); } catch (error) { throw new HttpError(400, 'INVALID_INPUT', error.message); }
         if (!domain) domain = new AtlasDomainService();
         const inquiry = await Core.buildInquiry(body, (name, args) => domain.execute(name, args), domain.getAtlas());
-        const grounded = Core.guidedResponse(inquiry);
+        let grounded = Core.guidedResponse(inquiry);
+        if (body.research?.enabled) {
+          const found = await research.search(Research.queryFor(body), { signal: controller.signal });
+          grounded = Core.withResearch(grounded, found);
+        }
         if (!endpoint) return grounded;
-        try { return await modelReply(grounded, config, fetchImpl, controller.signal, endpoint); }
+        const modelTime = Math.min(6500, config.timeoutMs - (Date.now() - started) - 150);
+        if (modelTime < 20) return { ...grounded, service: { mode: 'rules', reason: 'model_timeout' } };
+        const modelController = new AbortController(), cancelModel = () => modelController.abort();
+        controller.signal.addEventListener('abort', cancelModel, { once: true });
+        let modelTimer;
+        const modelDeadline = new Promise((_, reject) => {
+          modelTimer = setTimeout(() => { modelController.abort(); reject(new Error('model_timeout')); }, modelTime);
+        });
+        try { return await Promise.race([modelReply(grounded, config, fetchImpl, modelController.signal, endpoint), modelDeadline]); }
         catch (error) {
           if (controller.signal.aborted) throw new HttpError(504, 'TIMEOUT', '导师服务响应超时，请使用本地提示。');
-          return Core.guidedResponse(inquiry, error instanceof Core.ProtocolError ? 'response_invalid' : 'provider_unavailable');
-        }
+          return { ...grounded, service: { mode: 'rules', reason: modelController.signal.aborted ? 'model_timeout' : error instanceof Core.ProtocolError ? 'response_invalid' : 'provider_unavailable' } };
+        } finally { clearTimeout(modelTimer); controller.signal.removeEventListener('abort', cancelModel); }
       };
       const timeout = new Promise((resolve, reject) => controller.signal.addEventListener('abort', () => reject(new HttpError(504, 'TIMEOUT', '导师服务响应超时，请使用本地提示。')), { once: true }));
       const answer = await Promise.race([work(), timeout]);
@@ -170,15 +189,10 @@ function createTutorServer(options = {}) {
   server.requestTimeout = config.timeoutMs + 2000;
   return server;
 }
+module.exports = { createTutorServer, fromEnvironment, providerEndpoint, assertLocalBinding };
 if (require.main === module) {
   try {
-    const config = fromEnvironment();
-    const profilePath = path.join(ROOT, 'data/dataset-profile.json');
-    const profile = fs.existsSync(profilePath) ? JSON.parse(fs.readFileSync(profilePath, 'utf8')) : {};
-    assertLocalBinding(profile, config.host);
-    if (profile.distribution === 'local-academic' && !process.env.AI_PORT) config.port = 8788;
-    const server = createTutorServer({ ...config, serveStatic: process.argv.includes('--serve-static') });
-    server.listen(config.port, config.host, () => console.log(`Tutor Gateway: http://${config.host}:${config.port} (credentials are server-only)`));
+    require('../app.cjs').start({ serveStatic: process.argv.includes('--serve-static') });
   } catch (_) { console.error('导师服务配置无效，请检查服务端环境变量。'); process.exitCode = 1; }
 }
 function assertLocalBinding(profile, host) {

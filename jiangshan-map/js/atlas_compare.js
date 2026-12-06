@@ -164,12 +164,10 @@
         if (note) note.textContent = limitationsFor(this)[1];
       }
       const form = get('compare-form');
+      get('compare-practice').addEventListener('click', () => { void window.AtlasWorkspace.practice('compare').catch(() => {}); });
       get('act-compare').addEventListener('click', () => {
         if (!panel.hidden) { this.closeComparison(); return; }
-        const current = resolveYear(this, this.year);
-        const next = (current.dynasty.phases || []).map(p => p.until).find(y => y > this.year && y <= this.maxYear) ||
-          this.dynasties.find(d => d.fromYear > this.year)?.fromYear || this.year;
-        this.comparePeriods({ yearA: this.year, yearB: next }).catch(() => {});
+        this.openComparison().catch(() => {});
       });
       get('compare-close').addEventListener('click', () => this.closeComparison());
       form.addEventListener('submit', event => {
@@ -254,13 +252,21 @@
           .catch(() => { this._comparison.entities = []; });
         return this._compareLineagePromise;
       };
-      try { const state = fromQuery(this, location.search); if (state) this.comparePeriods(state).catch(() => {}); }
+      try { const state = !root.AtlasWorkspace && fromQuery(this, location.search); if (state) this.comparePeriods(state).catch(() => {}); }
       catch (error) { panel.hidden = false; this._compareStatus(error.message); }
     }
 
     _compareStatus(message) { document.getElementById('compare-status').textContent = message; }
 
+    openComparison() {
+      const current = resolveYear(this, this.year);
+      const next = (current.dynasty.phases || []).map(p => p.until).find(y => y > this.year && y <= this.maxYear) ||
+        this.dynasties.find(d => d.fromYear > this.year)?.fromYear || this.year;
+      return this.comparePeriods({ yearA: this.year, yearB: next });
+    }
+
     async comparePeriods(input) {
+      root.AtlasWorkspace?.activate('compare');
       this._initCompare();
       const modeToken = this._workspaceModeToken = (this._workspaceModeToken || 0) + 1;
       if (this._closeExperimentLab && !document.getElementById('experiment-panel').hidden) this._closeExperimentLab();
@@ -298,7 +304,7 @@
     }
 
     _compareReady(ready) {
-      for (const id of ['compare-share', 'compare-export', 'compare-png', 'compare-mode', 'compare-ratio',
+      for (const id of ['compare-share', 'compare-export', 'compare-practice', 'compare-png', 'compare-mode', 'compare-ratio',
         'compare-opacity-a', 'compare-opacity-b']) document.getElementById(id).disabled = !ready;
       const divider = document.getElementById('compare-divider'); divider.hidden = !ready;
       if (!ready) {
@@ -488,10 +494,11 @@
   const install = Controller => Controller._extendPrototype(AtlasCompareMixin);
   if (root.HistoricalAtlasController) install(root.HistoricalAtlasController);
   else (root.__ATLAS_MIXINS = root.__ATLAS_MIXINS || []).push(install);
-  root.addEventListener('DOMContentLoaded', () => {
+  const boot = () => {
     if (!root.atlasApp || !root.atlasAPI) return;
     if (root.ATLAS_COMPARE_ENABLED === false) { document.getElementById('act-compare').hidden = true; return; }
     root.atlasApp._initCompare();
     root.atlasAPI.comparePeriods = opts => root.atlasApp.comparePeriods(opts);
-  });
+  };
+  if (document.readyState === 'loading') root.addEventListener('DOMContentLoaded', boot); else boot();
 })(typeof window === 'undefined' ? null : window);

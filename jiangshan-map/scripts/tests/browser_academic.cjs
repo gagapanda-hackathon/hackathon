@@ -9,7 +9,7 @@ const ROOT = path.resolve(__dirname, '../..'), academic = path.join(ROOT, '_acad
 async function main() {
   if (!fs.existsSync(path.join(academic, 'academic-build.json'))) throw new Error('Run node scripts/build_local_academic.cjs first.');
   const { createTutorServer } = require(path.join(academic, 'server/ai/tutor_gateway.cjs'));
-  const server = createTutorServer({ serveStatic: true, rateLimit: 120 });
+  const server = createTutorServer({ serveStatic: true, rateLimit: 120, researchEnabled: false });
   server.listen(0, '127.0.0.1'); await once(server, 'listening');
   try {
     await withBrowser(async ({ evaluate, navigate, screenshot, cdp, errors }) => {

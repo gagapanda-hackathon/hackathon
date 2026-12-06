@@ -1,6 +1,6 @@
 {
   "maxSyncScriptsGzipBytes": 365291,
-  "syncScriptsGzipBytes": 365250,
+  "syncScriptsGzipBytes": 357204,
   "scripts": {
     "js/china_geo_data.js": 50473,
     "js/atlas_boot.js": 23459,
@@ -8,14 +8,21 @@
     "js/lore_core.js": 37907,
     "js/app.js": 125731,
     "js/atlas_search.js": 16755,
-    "js/atlas_compare.js": 9321,
-    "js/atlas_experiments.js": 9402,
-    "js/atlas_tutor_boot.js": 973
+    "js/atlas_experiments.js": 9502,
+    "js/atlas_workspace_boot.js": 2148
   },
   "lazy": {
-    "js/atlas_domain.js": 1955,
-    "js/atlas_tutor_core.js": 6710,
-    "js/atlas_tutor.js": 5190,
+    "js/atlas_learning.js": 6016,
+    "css/learning.css": 548,
+    "js/atlas_compare.js": 9430,
+    "assets/poetry/panel.js": 10634,
+    "assets/poetry/panel.css": 1750,
+    "js/atlas_tutor_research.js": 3083,
+    "assets/poetry/core.js": 3613,
+    "assets/poetry/templates.js": 3326,
+    "js/atlas_domain.js": 1959,
+    "js/atlas_tutor_core.js": 9392,
+    "js/atlas_tutor.js": 7144,
     "js/atlas_snapshots.js": 705411,
     "js/i18n_dict.js": 154545,
     "js/lore_detail.js": 343348,

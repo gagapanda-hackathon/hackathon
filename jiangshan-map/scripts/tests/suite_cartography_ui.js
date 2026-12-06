@@ -89,6 +89,8 @@ async function runCartographyUiSuite(ctx) {
 
     const refCorpus = [indexHtml, styleCss, appCode, readmeSrc, readmeZhSrc].join('\n');
     for (const assetFile of fs.readdirSync(path.join(ROOT, 'assets'))) {
+      // Historical README gallery images are retained but excluded by the runtime packager.
+      if (/^(?:hero_demo_|preview_).*\.webp$/.test(assetFile)) continue;
       assert(refCorpus.includes(assetFile), `Unreferenced file in assets/: ${assetFile}`);
     }
 

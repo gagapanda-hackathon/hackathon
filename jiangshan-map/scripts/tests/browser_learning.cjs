@@ -1,0 +1,88 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { once } = require('node:events');
+const { withBrowser } = require('./browser_session.cjs');
+const academic = process.argv.includes('--academic');
+const ROOT = path.resolve(__dirname, '../..'), appRoot = academic ? path.join(ROOT, '_academic') : ROOT;
+const { createAppServer } = require(path.join(appRoot, 'server/app.cjs'));
+async function main() {
+  const server = createAppServer({ poetryConfig: null, serveStatic: true, researchEnabled: false, rateLimit: 120 });
+  server.listen(0, '127.0.0.1'); await once(server, 'listening');
+  const report = { version: '2.2.0', distribution: academic ? 'local-academic' : 'public', realModelUsed: false };
+  try {
+    await withBrowser(async ({ cdp, evaluate, navigate, until, screenshot, errors, requests }) => {
+      const base = `http://127.0.0.1:${server.address().port}`;
+      const complete = async kind => {
+        await evaluate(`(()=>{const questions=AtlasLearning.taskSpec(${JSON.stringify(kind)});questions.forEach((q,i)=>document.querySelector('#learning-task input[name="learning-q-'+i+'"][value="'+q.answer+'"]').click());document.getElementById('learning-task').requestSubmit();})()`);
+        assert.equal(await evaluate('document.getElementById("learning-submit").disabled'), true);
+      };
+      await navigate(base);
+      assert.equal(await evaluate('Boolean(window.AtlasLearning)'), false);
+      await evaluate('atlasAPI.openPoetry({template:"dufu"})');
+      await evaluate('[...document.querySelectorAll("#atlas-poetry button")].find(b=>b.textContent.includes("学生")).click()');
+      await evaluate(`(()=>{const q=AtlasPoetryUI.getLesson().analysis.questions[0],card=document.querySelector('.po-question');for(const i of (q.kind==='order'?q.answer:[q.answer]))card.querySelector('[data-part="choice-'+i+'"]').click();card.querySelector('[data-part=check]').click();})()`);
+      await until('Boolean(window.AtlasLearning?.getState().totalTasks===1)');
+      assert.equal(await evaluate('document.getElementById("atlas-poetry").hidden'), false);
+      assert.equal(await evaluate('document.getElementById("learning-panel").hidden'), true);
+      await evaluate('document.querySelector(".po-question [data-part=check]").click()');
+      assert.equal(await evaluate('AtlasLearning.getState().totalTasks'), 1);
+      assert.equal(await evaluate('Boolean(document.getElementById("poetry-style").sheet&&document.getElementById("learning-style").sheet)'), true);
+      await evaluate('atlasAPI.openLearning()'); assert.equal(await evaluate('document.getElementById("atlas-poetry").hidden'), true);
+      await screenshot((academic ? 'academic-' : '') + 'learning-profile-desktop.png');
+      await evaluate('atlasAPI.comparePeriods({yearA:-221,yearB:-60})');
+      await evaluate('document.getElementById("compare-practice").click()');
+      await until('Boolean(document.getElementById("learning-task"))'); await complete('compare');
+      assert.equal(await evaluate('AtlasLearning.getState().totalTasks'), 2);
+      await evaluate('atlasAPI.runExperiment({experimentId:"silk_road_route_v1",selectedYear:741,inputs:{}})');
+      await evaluate('document.getElementById("experiment-practice").click()');
+      await until('Boolean(document.getElementById("learning-task"))'); await complete('experiment');
+      assert.equal(await evaluate('AtlasLearning.getState().totalTasks'), 3);
+      await evaluate('atlasAPI.askTutor({message:"苏轼",context:{year:1080},research:{enabled:false}})');
+      let sent = JSON.parse(requests.filter(r=>r.url.endsWith('/api/ai/tutor')).at(-1).postData);
+      assert.equal(sent.learner, undefined, 'summary upload must be opt-in');
+      await evaluate('document.getElementById("tutor-learning-summary").checked=true');
+      await evaluate('atlasAPI.askTutor({message:"苏轼",context:{year:1080},research:{enabled:false}})');
+      sent = JSON.parse(requests.filter(r=>r.url.endsWith('/api/ai/tutor')).at(-1).postData);
+      assert(sent.learner.skills.length > 0 && sent.learner.skills.length <= 6);
+      assert(sent.learner.skills.every(s=>Object.keys(s).sort().join() === 'id,mastery'));
+      for (const value of ['recentTasks','learnerKey','totalTasks','updatedAt']) assert(!JSON.stringify(sent.learner).includes(value));
+      await evaluate('[...document.querySelectorAll("#tutor-log .tutor-answer button")].filter(b=>b.textContent==="完成查证练习").at(-1).click()');
+      await until('Boolean(document.getElementById("learning-task"))'); await complete('tutor');
+      assert.equal(await evaluate('AtlasLearning.getState().totalTasks'), 4);
+      assert.equal(await evaluate('AtlasLearning.summary().skills.length'), 6);
+      await navigate(base); await evaluate('atlasAPI.openLearning()');
+      assert.equal(await evaluate('AtlasLearning.getState().totalTasks'), 4);
+      await cdp('Emulation.setDeviceMetricsOverride', { width: 375, height: 812, mobile: true, deviceScaleFactor: 1 });
+      await screenshot((academic ? 'academic-' : '') + 'learning-profile-mobile.png');
+      const mobile = await evaluate('(()=>{const p=document.getElementById("learning-panel").getBoundingClientRect();return {width:innerWidth,body:document.body.scrollWidth,right:p.right,bottom:p.bottom,height:innerHeight};})()');
+      assert(mobile.body <= mobile.width && mobile.right <= mobile.width && mobile.bottom <= mobile.height);
+      await evaluate('atlasAPI.askTutor({message:"苏轼",context:{year:1080},research:{enabled:false}})');
+      await evaluate('document.getElementById("tutor-context-heading").parentElement.open=true');
+      const tutorMobile = await evaluate('(()=>{const p=document.getElementById("tutor-panel").getBoundingClientRect(),s=document.getElementById("tutor-send").getBoundingClientRect();return {bottom:p.bottom,sendBottom:s.bottom};})()');
+      assert(tutorMobile.sendBottom <= tutorMobile.bottom, 'expanded context must retain mobile send access');
+      await evaluate('atlasAPI.openLearning()');
+      await evaluate('localStorage.setItem("other-module-retained","keep");document.getElementById("learning-clear").click();document.getElementById("learning-clear-yes").click()');
+      assert.equal(await evaluate('localStorage.getItem("jiangshan.learning.v1")'), null);
+      assert.equal(await evaluate('localStorage.getItem("other-module-retained")'), 'keep');
+      await navigate(base);
+      await cdp('Network.setBlockedURLs', { urls: ['*/css/learning.css', '*://fonts.googleapis.com/*', '*://fonts.gstatic.com/*'] });
+      assert.equal(await evaluate('atlasAPI.openLearning().then(()=>false).catch(()=>true)'), true);
+      await cdp('Network.setBlockedURLs', { urls: ['*://fonts.googleapis.com/*', '*://fonts.gstatic.com/*'] });
+      await evaluate('atlasAPI.openLearning()');
+      assert.equal(await evaluate('AtlasLearning.getState().totalTasks'), 0);
+      await navigate(base);
+      await evaluate('void Object.defineProperty(window,"localStorage",{configurable:true,get(){throw new Error("blocked")}})');
+      await evaluate('atlasAPI.openLearning()');
+      const memory = await evaluate('AtlasLearning.recordTask({id:"memory",kind:"poetry",results:[{skill:"evidence_use",score:1}]})');
+      assert.equal(memory.persisted, false); assert.equal(await evaluate('AtlasLearning.getState().totalTasks'), 1);
+      assert.deepEqual(errors, []);
+      Object.assign(report, { poetryFirstAttempt: true, methodFeedback: ['compare','experiment','tutor'], persistedAndCleared: true,
+        summaryOptInAndMinimal: true, lazyAndRetry: true, blockedStorageHandled: true, mobile, uncaughtErrors: errors });
+    });
+    fs.writeFileSync(path.join(ROOT,'docs/verification',academic?'browser-learning-academic.json':'browser-learning.json'), JSON.stringify(report,null,2)+'\n');
+    console.log(JSON.stringify(report,null,2));
+  } finally { server.closeAllConnections(); await new Promise(resolve=>server.close(resolve)); }
+}
+main().catch(error=>{console.error(error);process.exitCode=1;});

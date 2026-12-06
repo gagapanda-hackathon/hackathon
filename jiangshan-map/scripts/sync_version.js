@@ -39,11 +39,10 @@ const SYNC_CONTROLLER_SCRIPTS = [
 const STATIC_TAG_ASSETS = [
   'css/style.css',
   'css/compare.css',
-  'js/atlas_compare.js',
   'css/experiments.css',
   'js/atlas_experiments.js',
   'css/tutor.css',
-  'js/atlas_tutor_boot.js',
+  'js/atlas_workspace_boot.js',
   'js/china_geo_data.js',
   'js/atlas_boot.js',
   'js/map_data.js',
@@ -52,6 +51,14 @@ const STATIC_TAG_ASSETS = [
 ];
 
 const LAZY_ATTR_ASSETS = [
+  { attr: 'data-v-learning', datasetKey: 'vLearning', relPath: 'js/atlas_learning.js' },
+  { attr: 'data-v-learning-css', datasetKey: 'vLearningCss', relPath: 'css/learning.css' },
+  { attr: 'data-v-compare', datasetKey: 'vCompare', relPath: 'js/atlas_compare.js' },
+  { attr: 'data-v-poetry-panel', datasetKey: 'vPoetryPanel', relPath: 'assets/poetry/panel.js' },
+  { attr: 'data-v-poetry-css', datasetKey: 'vPoetryCss', relPath: 'assets/poetry/panel.css' },
+  { attr: 'data-v-tutor-research', datasetKey: 'vTutorResearch', relPath: 'js/atlas_tutor_research.js' },
+  { attr: 'data-v-tutor-poetry-core', datasetKey: 'vTutorPoetryCore', relPath: 'assets/poetry/core.js' },
+  { attr: 'data-v-tutor-poetry', datasetKey: 'vTutorPoetry', relPath: 'assets/poetry/templates.js' },
   { attr: 'data-v-tutor-domain', datasetKey: 'vTutorDomain', relPath: 'js/atlas_domain.js' },
   { attr: 'data-v-tutor-core', datasetKey: 'vTutorCore', relPath: 'js/atlas_tutor_core.js' },
   { attr: 'data-v-tutor', datasetKey: 'vTutor', relPath: 'js/atlas_tutor.js' },

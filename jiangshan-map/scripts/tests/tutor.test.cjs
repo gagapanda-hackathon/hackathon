@@ -150,8 +150,9 @@ test('invalid model JSON / fake citations / upstream failure downgrade to ground
 });
 test('timeout is bounded even when an upstream implementation never resolves', async () => {
   await withServer({ ...modelConfig, timeoutMs: 40, fetchImpl: () => new Promise(() => {}) }, async ({ post }) => {
-    const start = Date.now(), response = await post(); assert.equal(response.status, 504);
-    assert.equal((await response.json()).error.code, 'TIMEOUT'); assert(Date.now() - start < 1000);
+    const start = Date.now(), response = await post(); assert.equal(response.status, 200);
+    const result = await response.json(); assert.equal(result.service.reason, 'model_timeout');
+    assert.match(result.answer.text, /河西/); assert(Date.now() - start < 1000);
   });
 });
 test('provider endpoint is server configured, refuses credentials/redirectable parameters and unsafe protocols', () => {

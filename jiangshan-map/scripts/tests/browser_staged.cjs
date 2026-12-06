@@ -31,16 +31,20 @@ async function main() {
       assert.equal(await evaluate("document.getElementById('compare-panel').hidden"), false);
       const experiment = await evaluate("atlasAPI.runExperiment({experimentId:'silk_road_route_v1',selectedYear:741,inputs:{}})");
       assert.equal(experiment.selectedYear, 741); assert.equal(experiment.outputs.length, 3);
-      const explanation = await evaluate("atlasAPI.askTutor({message:'解释实验排序'})");
+      const explanation = await evaluate("atlasAPI.askTutor({message:'解释实验排序',research:{enabled:false}})");
       assert.equal(explanation.service.mode, 'rules'); assert(explanation.answer.text.includes('weighted_route_cost_v1'));
-      const evidence = await evaluate("atlasAPI.askTutor({message:'苏轼',context:{year:1080}})");
+      const evidence = await evaluate("atlasAPI.askTutor({message:'苏轼',context:{year:1080},research:{enabled:false}})");
       assert(evidence.evidence.some(item => item.title.includes('宋史') && item.chapter?.includes('卷338')));
+      await evaluate('atlasAPI.openLearning()');
+      assert.equal(await evaluate("document.getElementById('learning-panel').hidden"), false);
+      assert.equal(await evaluate("Boolean(document.getElementById('learning-style').sheet)"), true);
+      assert.deepEqual(await evaluate('atlasAPI.getLearningSummary()'), { skills: [] });
       for (const rel of ['server/ai/.env.example', 'server/ai/tutor_gateway.cjs', '.env', 'data/atlas/index.json']) assert.equal((await fetch(origin + prefix + rel)).status, 404);
       assert.equal((await fetch(origin + prefix + 'topics/ming.html')).status, 200);
       assert.deepEqual(errors, []);
       await screenshot('integration-staged-desktop.png');
       const report = { publicFiles: manifest.files.length, subpath: prefix, comparison: 'PASS', experiments: 'PASS',
-        tutorRulesAndEvidence: 'PASS', serverAndCredentialsExcluded: true, uncaughtErrors: errors, realProviderTested: false };
+        tutorRulesAndEvidence: 'PASS', learningLazyAssets: 'PASS', serverAndCredentialsExcluded: true, uncaughtErrors: errors, realProviderTested: false };
       fs.writeFileSync(path.resolve(__dirname, '../../docs/verification/browser-staged.json'), JSON.stringify(report, null, 2));
       console.log(JSON.stringify(report, null, 2));
     });

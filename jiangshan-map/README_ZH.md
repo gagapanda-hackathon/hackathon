@@ -1,6 +1,10 @@
 # 江山时序 · Chronicles of the Realm
 
+当前团队版本为 **江山时序 2.2**。功能概览、统一启动和学习反馈说明见 [项目 README](README.md)，在线体验见 [团队站点](https://gagapanda-hackathon.github.io/hackathon/)。下文保留原地图功能详解。
+
 团队 2.0 当前提供公开版与本地学术版：对比、丝路实验、导师共用代码；学术版增加用户提供的郡州府图层，仅本机学术非商用，不得再分发。启动方法、验证结果和未通过项见 [双版本整合说明](docs/2.0-dual-distribution.md) 与 [运行说明](docs/2.0-runbook.md)。
+
+2.1.0 功能整合版：地图、时空对比、实验室、AI 导师和完整古诗词教学已接入同一页面。本机双击 `start-local.cmd`，默认在 `http://127.0.0.1:8788/` 使用全部功能；操作与优化见 [2.1 整合说明](docs/2.1-integration.md)。
 
 <p align="left">
   <a href="README.md">English</a> · <strong>简体中文</strong> · <a href="README_ZH_HANT.md">繁體中文</a> · <a href="README_JA.md">日本語</a>
@@ -226,6 +230,38 @@ python3 -m http.server 8000
 ```
 
 随后在浏览器打开 `http://localhost:8000`。`topics/` 下的静态专题图志在部署时自动构建；如需在本地浏览 `/topics/`，先运行一次 `node scripts/build_seo_topics.js --html-only` 即可。
+
+### 启动本地整合版（地图、导师与古诗词教学）
+
+无需配置模型或 API Key。导师可联网返回公开资料摘要，也能解答已有地图、人物和两份诗词课例的问题。本地学术版数据仅限学术、非商业用途，相关数据不得再分发。
+
+使用本机已安装的 Node.js 24，双击 `start-local.cmd`。脚本自动进入正确目录、检查版本；旧 `_academic` 会更新，旧文件备份到 `_local-backups`，受限数据和已有本地配置保留。也可在任意终端执行：
+
+```powershell
+D:\C\hack\hackathon-main\jiangshan-map\start-local.cmd
+```
+
+打开 `http://127.0.0.1:8788/`，顶部可切换“时空对比”“实验室”“AI 导师”“古诗词”。进入古诗词后选课例、点击原句，再点“询问导师”即可带入作品与年份。保持服务窗口运行，停止服务按 `Ctrl+C`。更新前先停止旧服务，启动后在网页按 `Ctrl+F5` 刷新；设置了 AI_PORT 时以终端地址为准。
+
+默认勾选“联网查证（无需模型）”，查询维基百科和维基文库，显示摘要、来源、检索时间和“继续探索”按钮。联网需要能访问这两个站点；脚本沿用已配置的 `HTTP_PROXY` / `HTTPS_PROXY` / `NO_PROXY`，不会自行配置代理。来源不可达时会提示并保留本地答案。
+
+取消“联网查证”后只查询本地资料，可尝试：
+
+- `苏轼为什么被贬黄州？`
+- `《闻官军收河南河北》中青春是什么意思？`
+- `《念奴娇·赤壁怀古》人道是是什么意思？`
+- `《闻官军收河南河北》给我一道练习题`
+- 在丝路实验室运行后提问 `解释实验排序`。
+
+本地诗词课例目前为杜甫《闻官军收河南河北》和苏轼《念奴娇·赤壁怀古》。未收录的问题需要联网资料或另行配置模型；完全断网时不能查询新的网络知识。模型只在已配置时补充教学追问。
+
+手动启动也可使用绝对路径，避免从 `C:\Users\华为>` 运行相对路径出现 `Cannot find module`：
+
+```powershell
+node --use-env-proxy D:\C\hack\hackathon-main\jiangshan-map\scripts\start_local.cjs
+```
+
+`_academic` 不存在时脚本会尝试构建；完整输入路径变化时可用 `node scripts\build_local_academic.cjs --source <完整数据目录>` 指定。只使用公开数据时运行 `node --use-env-proxy scripts\start_local.cjs --public`，默认端口 8787，功能相同。导师联网与降级配置见 [无模型导师说明](docs/tutor-without-model.md)。
 
 ## 使用 Docker 运行
 

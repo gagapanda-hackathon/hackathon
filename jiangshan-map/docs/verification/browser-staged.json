@@ -1,9 +1,10 @@
 {
-  "publicFiles": 523,
+  "publicFiles": 532,
   "subpath": "/hackathon/",
   "comparison": "PASS",
   "experiments": "PASS",
   "tutorRulesAndEvidence": "PASS",
+  "learningLazyAssets": "PASS",
   "serverAndCredentialsExcluded": true,
   "uncaughtErrors": [],
   "realProviderTested": false

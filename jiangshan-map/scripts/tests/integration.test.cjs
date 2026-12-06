@@ -15,7 +15,8 @@ test('staged site includes all three features and source evidence, while excludi
   const manifest = stageStatic({ outDir });
   const files = new Set(manifest.files.map(file => file.path));
   for (const rel of ['js/atlas_compare.js', 'js/atlas_experiments.js', 'js/atlas_tutor_boot.js', 'js/atlas_tutor.js',
-    'js/atlas_tutor_core.js', 'js/atlas_domain.js', 'data/experiments/silk_road_route_v1.json',
+    'js/atlas_tutor_core.js', 'js/atlas_domain.js', 'js/atlas_tutor_research.js',
+    'assets/poetry/core.js', 'assets/poetry/templates.js', 'data/experiments/silk_road_route_v1.json',
     'data/compare/feature_lineage.json', 'data/sources/works.json', 'data/sources/persons.json', 'LICENSE']) assert(files.has(rel), rel);
   assert(![...files].some(rel => /^(server|scripts|workers|docs|data\/atlas)\//.test(rel) || rel.split('/').some(name => name.startsWith('.env'))));
   assert(!fs.existsSync(path.join(outDir, 'server/ai/.env.example')));
@@ -30,7 +31,7 @@ test('stager refuses existing contents and output paths that could modify source
 });
 test('missing public runtime dependencies fail the build before an output is written', () => {
   const root = temporary(), outDir = path.join(root, '_site');
-  for (const rel of ['index.html', 'manifest.webmanifest', 'robots.txt', 'sitemap.xml', 'llms.txt', 'LICENSE', 'UPSTREAM.md']) fs.writeFileSync(path.join(root, rel), 'fixture');
+  for (const rel of ['index.html', 'app-release.json', 'manifest.webmanifest', 'robots.txt', 'sitemap.xml', 'llms.txt', 'LICENSE', 'UPSTREAM.md']) fs.writeFileSync(path.join(root, rel), 'fixture');
   for (const dir of ['assets', 'css', 'js', 'geojson', 'topics', 'data/sources', 'data/experiments', 'data/compare']) fs.mkdirSync(path.join(root, dir), { recursive: true });
   assert.throws(() => stageStatic({ root, outDir }), /Required runtime file is missing/);
   assert(!fs.existsSync(outDir));

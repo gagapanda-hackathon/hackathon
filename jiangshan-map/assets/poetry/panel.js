@@ -1,5 +1,6 @@
 (function () {
   'use strict';
+  if (window.AtlasPoetryUI) return;
 
   const Core = window.AtlasPoetryCore;
   const templates = window.AtlasPoetryTemplates;
@@ -11,6 +12,7 @@
   let mapQueue = Promise.resolve();
   let mapRevision = 0;
   let view = 'read';
+  let practiceSession = 0;
   let panel, body, tabs, opener, status, inputBox, form, inputSummary, generateButton;
   const answers = new Map();
   const newTag = (tag, text, className) => {
@@ -74,6 +76,7 @@
     activeLine = null;
     selectedPlace = null;
     answers.clear();
+    practiceSession++;
     view = 'read';
     if (!keepInput) {
       for (const name of ['title', 'author', 'era', 'year', 'source', 'text']) setInputValue(name, lesson.poem[name]);
@@ -95,17 +98,21 @@
     speak('已载入' + titleOf(current) + '。');
   }
 
-  function openPanel() {
+  function openPanel(options = {}) {
+    if (Object.hasOwn(templates, options.template)) loadTemplate(options.template);
+    if (!current) loadTemplate('dufu');
+    window.AtlasWorkspace?.activate('poetry');
     const wasHidden = panel.hidden;
     panel.hidden = false;
     opener.setAttribute('aria-expanded', 'true');
     if (wasHidden) panel.querySelector('h2').focus();
   }
 
-  function closePanel() {
+  function closePanel(options = {}) {
     panel.hidden = true;
+    document.getElementById('viewport-frame')?.classList.remove('has-poetry-open');
     opener.setAttribute('aria-expanded', 'false');
-    opener.focus();
+    if (options.focus !== false) opener.focus();
   }
 
   async function startAnalysis(event) {
@@ -215,13 +222,14 @@
         const place = rows.map(row => row.place).join(',');
         const years = rows.map(row => row.year);
         const year = years.every(value => value === years[0]) ? years[0] : years.join(',');
+        const app = window.atlasApp;
+        if (app?._comparePair) app.closeComparison();
+        if (!document.getElementById('experiment-panel')?.hidden) app?._closeExperimentLab();
         const result = await atlasMethod('locate')({ year, place });
         if (owner !== current || revision !== mapRevision) return;
         if (!result) throw new Error('地图未能完成定位，请重试。');
         if (window.matchMedia('(max-width: 720px)').matches) {
-          panel.hidden = true;
-          opener.setAttribute('aria-expanded', 'false');
-          opener.focus();
+          closePanel();
           opener.textContent = '古诗词 · 返回';
         }
         const row = rows[0];
@@ -326,6 +334,16 @@
       }
       const check = button('提交', () => {
         chosen.checked = true;
+        if (!chosen.reported && window.AtlasWorkspace?.recordPractice) {
+          chosen.reported = true;
+          chosen.practiceId ||= `poetry-${Date.now()}-${practiceSession}-${index}`;
+          const score = Core.isCorrect(question, chosen.selection) ? 1 : 0;
+          chosen.recordState = '正在保存本机练习记录…';
+          void window.AtlasWorkspace.recordPractice({ id: chosen.practiceId, kind: 'poetry', results: [
+            { skill: question.kind === 'order' ? 'spatial_reasoning' : 'evidence_use', score }
+          ] }).then(result => { chosen.recordState = result.persisted ? '已记录本题首次作答。' : '本次练习仅在内存保留，可导出。'; repaint(); })
+            .catch(() => { chosen.reported = false; chosen.recordState = '记录未保存，可再次提交重试。'; repaint(); });
+        }
         repaint();
       }, 'po-primary');
       check.dataset.part = 'check';
@@ -335,6 +353,7 @@
       card.append(group(check, hint));
       if (chosen.hint) card.append(newTag('p', question.hint || '回到原文找直接依据。'));
       if (chosen.checked) {
+        if (chosen.recordState) { const saved = newTag('p', chosen.recordState, 'po-help'); saved.setAttribute('role', 'status'); card.append(saved); }
         const correct = Core.isCorrect(question, chosen.selection);
         const result = newTag('p', correct ? '答对了。' : '再试一次。请对照原句后重新选择。', correct ? 'po-correct' : 'po-retry');
         result.setAttribute('role', 'status');
@@ -614,17 +633,20 @@
     const toolbar = document.querySelector('.control-strip');
     if (!toolbar || !Core || !templates || window.atlasApp?.__guardBlocked ||
         new URLSearchParams(location.search).get('embed') === '1') return;
-    const style = newTag('link');
-    style.rel = 'stylesheet';
-    style.href = new URL('panel.css', asset).href;
-    document.head.append(style);
-    opener = button('古诗词', () => panel.hidden ? openPanel() : closePanel(), 'action-btn subtle');
+    if (!document.getElementById('poetry-style')) {
+      const style = newTag('link'); style.id = 'poetry-style'; style.rel = 'stylesheet';
+      style.href = new URL('panel.css', asset).href; document.head.append(style);
+    }
+    opener = document.getElementById('act-poetry');
+    const reused = Boolean(opener);
+    if (!opener) opener = newTag('button', '古诗词', 'action-btn subtle');
+    opener.type = 'button';
+    opener.addEventListener('click', () => panel.hidden ? openPanel() : closePanel());
     opener.id = 'act-poetry';
     opener.setAttribute('aria-controls', 'atlas-poetry');
     opener.setAttribute('aria-expanded', 'false');
     const tutor = document.querySelector('#act-tutor');
-    if (tutor) tutor.after(opener);
-    else toolbar.append(opener);
+    if (!reused) { if (tutor) tutor.after(opener); else toolbar.append(opener); }
     panel = newTag('aside');
     panel.id = 'atlas-poetry';
     panel.hidden = true;
@@ -638,6 +660,14 @@
     status = newTag('p', '', 'po-status');
     status.setAttribute('role', 'status');
     const templateBar = group(button('杜甫 · 归程', () => loadTemplate('dufu')), button('苏轼 · 赤壁', () => loadTemplate('sushi')));
+    templateBar.append(button('询问导师', async () => {
+      if (!current) return;
+      const poem = current.poem, active = poem.lines.find(line => line.id === activeLine);
+      const question = active ? `《${titleOf(current)}》中“${active.text}”是什么意思？` : `《${titleOf(current)}》的创作背景是什么？`;
+      const year = Core.yearOf(poem.year) ?? window.atlasApp.year;
+      try { await window.atlasAPI.askTutor({ message: question, context: { year } }); }
+      catch (error) { speak(error.message); }
+    }));
     templateBar.classList.add('po-templates');
     const file = newTag('input');
     file.type = 'file';
@@ -702,7 +732,8 @@
     if (Object.hasOwn(templates, autostart)) loadTemplate(autostart);
     else if (saved) setLesson(saved);
     else render();
-    if (autostart !== null) openPanel();
+    window.AtlasPoetryUI = { open: openPanel, close: closePanel, getLesson: () => current };
+    if (autostart !== null && !window.AtlasWorkspace) openPanel();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });

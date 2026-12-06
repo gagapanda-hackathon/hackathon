@@ -159,6 +159,6 @@
   }
   #atlas-poetry .po-scroll { padding: 10px 11px 16px; }
   #atlas-poetry .po-header { padding: 8px 11px; }
-  #atlas-poetry :where(button, summary) { min-height: 40px; }
+  #atlas-poetry :where(button, summary) { min-height: 44px; }
   #atlas-poetry :where(textarea, input:not([type="checkbox"]), select) { font-size: 16px; }
 }

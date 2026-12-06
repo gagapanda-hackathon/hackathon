@@ -7,14 +7,37 @@
     const el = document.createElement(tag); if (text !== undefined) el.textContent = text;
     if (parent) parent.appendChild(el); return el;
   }
+  const resources = new Map();
+  function resource(file, hashKey, globalName) {
+    if (window[globalName]) return Promise.resolve();
+    if (!resources.has(file)) resources.set(file, new Promise((resolve, reject) => {
+      const script = document.createElement('script'), hash = get('atlas-app-script').dataset[hashKey];
+      script.src = `${file}${hash ? '?v=' + hash : ''}`;
+      script.onload = resolve;
+      script.onerror = () => { resources.delete(file); script.remove(); reject(new Error('教学资料加载失败，请检查本地静态服务后重试。')); };
+      document.head.appendChild(script);
+    }));
+    return resources.get(file);
+  }
   class AtlasTutorMixin {
     _initTutor() {
       if (this._tutorInitialized) return;
       this._tutorInitialized = true; this._tutorSequence = 0; this._tutorSourceCache = new Map();
+      const research = node('div'); research.className = 'tutor-shortcuts';
+      const toggle = node('label', undefined, research); toggle.className = 'tutor-online-toggle';
+      const checkbox = node('input', undefined, toggle); checkbox.type = 'checkbox'; checkbox.id = 'tutor-online'; checkbox.checked = true;
+      checkbox.setAttribute('aria-label', '联网查证：将本次问题关键词发送到公开资料站点，无需模型');
+      node('span', '联网查证（无需模型）', toggle);
+      toggle.title = '查询维基百科与维基文库；只发送本次关键词，不发送对话历史。';
+      get('tutor-status').before(research);
+      const learningLabel = node('label', undefined, get('tutor-context-heading').parentElement); learningLabel.className = 'tutor-learning-toggle';
+      const learningToggle = node('input', undefined, learningLabel); learningToggle.id = 'tutor-learning-summary'; learningToggle.type = 'checkbox';
+      node('span', '参考本机练习摘要（不含历史记录）', learningLabel);
+      get('tutor-message').placeholder = '如：苏轼为什么被贬黄州？或“青春”是什么意思？';
       get('act-tutor').addEventListener('click', () => get('tutor-panel').hidden ? this._openTutor() : this._closeTutor());
       get('tutor-close').addEventListener('click', () => this._closeTutor());
       get('tutor-clear').addEventListener('click', () => {
-        this._tutorSequence++; this._tutorAbort?.abort(); this._tutorLastReply = null;
+        this._tutorSequence++; this._tutorAbort?.abort(); this._tutorLastReply = null; this._tutorLastContext = null;
         get('tutor-log').replaceChildren(); this._tutorBusy(false); this._tutorStatus('本次会话已清除；对话不保存到本地存储。');
       });
       get('tutor-panel').addEventListener('keydown', e => {
@@ -37,12 +60,13 @@
       });
     }
     _openTutor() {
+      window.AtlasWorkspace?.activate('tutor');
       this._initTutor(); get('tutor-panel').hidden = false;
       get('act-tutor').setAttribute('aria-expanded', 'true');
       get('viewport-frame').classList.add('has-tutor-open');
       this._tutorManualContext = false;
       const context = this._currentTutorContext(); get('tutor-year').value = context.year; get('tutor-place').value = context.place || '';
-      this._tutorStatus('可查询地图资料或解释实验。模型未配置或服务不可用时，将明确切换为本地规则提示。');
+      this._tutorStatus('无需模型也能提问。开启联网查证可读来源摘要；关闭后使用地图、人物与诗词课例。');
       get('tutor-message').focus();
     }
     _closeTutor() {
@@ -71,7 +95,14 @@
     _tutorError(error) {
       this._tutorBusy(false); this._tutorStatus(error.message); get('tutor-status').setAttribute('role', 'alert'); get('tutor-status').focus();
     }
-    _tutorFocus() { return this._tutorLastReply?.evidence.find(e => e.sourceKind === 'project_record' && ['person', 'place', 'corridor'].includes(e.entityType))?.title || ''; }
+    _tutorFocus() { return this._tutorLastReply?.evidence.find(e => e.sourceKind === 'project_record' && ['person', 'place', 'corridor', 'poem'].includes(e.entityType))?.title || ''; }
+    async _ensureTutorResources() {
+      await Promise.all([
+        resource('js/atlas_tutor_research.js', 'vTutorResearch', 'AtlasTutorResearch'),
+        window.AtlasWorkspace ? window.AtlasWorkspace.ensure('lessons') : resource('assets/poetry/core.js', 'vTutorPoetryCore', 'AtlasPoetryCore')
+          .then(() => resource('assets/poetry/templates.js', 'vTutorPoetry', 'AtlasPoetryTemplates'))
+      ]);
+    }
     async _readTutorSource(key) {
       const allowed = ['works', 'persons', 'journeys', ...this.dynasties.map(d => d.key)];
       if (!allowed.includes(key)) throw new Error('来源文件不在白名单中。');
@@ -84,11 +115,12 @@
       if (!Core.TOOLS.includes(name)) throw new Error('工具不在白名单中。');
       if (name === 'search_atlas') {
         const hits = await window.atlasAPI.search(args.query);
-        return { query: args.query, results: hits.slice(0, args.limit || 5).map(h => ({ kind: h.kind, titleZh: h.titleZh, year: h.year, personKey: h.personKey })) };
+        return { query: args.query, results: hits.slice(0, args.limit || 5).map(h => ({ kind: h.kind, titleZh: h.titleZh, subZh: h.subZh, year: h.year, personKey: h.personKey })) };
       }
       if (name === 'inspect_place') return window.atlasAPI.inspect({ year: args.year, place: args.place });
       if (name === 'inspect_person') return window.atlasAPI.inspect({ person: args.person });
       if (name === 'compare_periods') {
+        await window.AtlasWorkspace?.ensure('compare');
         const session = new window.AtlasCompare.ComparisonSession(this);
         session.entities = this._comparison?.entities || [];
         return (await session.compare(args)).result;
@@ -121,16 +153,34 @@
       const [works, records] = await Promise.all([this._readTutorSource('works'), file ? this._readTutorSource(file) : {}]);
       return Evidence.evidenceBundle(entityType, entityId, works, records, projects);
     }
-    async _localTutorReply(request, reason) {
-      await Promise.all([this._ensureApi(), this._ensureLoreDetail()]);
+    async _localTutorReply(request, reason, signal) {
+      await Promise.all([this._ensureApi(), this._ensureLoreDetail(), this._ensureTutorResources()]);
       const atlas = { dynasties: this.dynasties, corridors: this.corridors, lore: window.ATLAS_LORE_DATA, datasetProfile: window.ATLAS_DATASET_PROFILE };
       const inquiry = await Core.buildInquiry(request, (name, args) => this._executeLocalTutorTool(name, args), atlas);
-      return Core.guidedResponse(inquiry, reason);
+      let reply = Core.guidedResponse(inquiry, reason);
+      if (request.research?.enabled && !signal?.aborted) {
+        const Research = window.AtlasTutorResearch;
+        this._tutorResearchClient ||= Research.createClient();
+        reply = Core.withResearch(reply, await this._tutorResearchClient.search(Research.queryFor(request), { signal }));
+      }
+      return reply;
     }
     async askTutor(options) {
+      window.AtlasWorkspace?.activate('tutor');
       this._initTutor();
       const sequence = ++this._tutorSequence; this._tutorAbort?.abort();
-      const request = { ...options, context: options?.context || this._currentTutorContext() };
+      const request = { ...options, context: options?.context || this._currentTutorContext(),
+        research: options?.research || { enabled: get('tutor-online').checked } };
+      const topic = this._tutorLastReply?.evidence.find(e => e.entityType === 'poem')?.title;
+      if (topic && typeof request.message === 'string' && /^(?:那|再|继续|这首诗|这首词|这篇)?的?(?:创作背景|写作背景|背景|原文|全文|翻译|释义|主旨|意象|修辞|答案|解析|给我一道练习题|练习题)[？?。！!呢吧]*$/.test(request.message.trim())) {
+        request.message = `《${topic}》${request.message.trim()}`;
+        if (!options.context && !this._tutorManualContext && this._tutorLastContext) request.context = this._tutorLastContext;
+      }
+      if (get('tutor-learning-summary').checked && !request.learner) {
+        const summary = await window.atlasAPI.getLearningSummary();
+        if (summary.skills.length) request.learner = summary;
+      }
+      if (sequence !== this._tutorSequence) return null;
       Core.validateRequest(request);
       if (get('tutor-panel').hidden) {
         get('tutor-panel').hidden = false; get('viewport-frame').classList.add('has-tutor-open');
@@ -138,14 +188,15 @@
       }
       this._tutorBusy(true); get('tutor-status').setAttribute('role', 'status');
       get('tutor-context-heading').textContent = `本次上下文：${request.context.year} 年${request.context.place ? ' · ' + request.context.place : ''}`;
-      this._tutorStatus('正在检索资料与证据…');
+      this._tutorStatus(request.research.enabled ? '正在查询本地资料与联网来源…' : '正在查询本地地图、人物与诗词课例…');
       const user = node('article', undefined, get('tutor-log')); user.className = 'tutor-user';
       node('p', `${request.context.year} 年 · ${request.context.place || (request.context.experiment ? '实验情景' : request.context.compare ? '时空对比' : '地图上下文')}`, user).className = 'compare-note';
       node('p', request.message, user);
-      const controller = this._tutorAbort = new AbortController();
+      let controller = this._tutorAbort = new AbortController();
       const timer = setTimeout(() => controller.abort(), 12000);
       let reply;
       try {
+        await this._ensureTutorResources();
         const endpoint = new URL(window.__ATLAS_TUTOR_ENDPOINT__ || '/api/ai/tutor', location.href);
         if (endpoint.origin !== location.origin) throw new Error('导师地址须与页面同源。');
         const response = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -154,17 +205,40 @@
         reply = Core.assertSchema(await response.json(), Core.RESPONSE_SCHEMA);
       } catch (error) {
         if (sequence !== this._tutorSequence) return null;
-        reply = await this._localTutorReply(request, controller.signal.aborted || error.message === 'timeout' ? 'timeout' : 'network_unavailable');
+        const reason = controller.signal.aborted || error.message === 'timeout' ? 'timeout' : 'network_unavailable';
+        if (controller.signal.aborted) controller = this._tutorAbort = new AbortController();
+        reply = await this._localTutorReply(request, reason, controller.signal);
       } finally { clearTimeout(timer); }
       if (sequence !== this._tutorSequence) return null;
-      this._tutorLastReply = reply; this._renderTutorReply(reply); this._tutorBusy(false);
-      this._tutorStatus(reply.service.mode === 'model' ? '已完成证据检索，模型生成了追问；事实与数字来自项目工具。' : '本地规则提示（非在线模型回答）。可继续查证，地图与实验不受影响。');
+      this._tutorLastReply = reply; this._tutorLastContext = JSON.parse(JSON.stringify(request.context));
+      this._renderTutorReply(reply); this._tutorBusy(false);
+      const online = reply.research;
+      const prefix = online?.results.length ? '联网查证完成，已返回来源摘要。' : online?.status === 'unavailable' ? '联网来源暂不可用，已返回本地回答。' :
+        online?.status === 'empty' ? '联网未找到相关条目，已返回本地回答。' : '已返回本地资料与教学解读。';
+      const model = reply.service.mode === 'model' ? '模型补充了学习追问。' : ['provider_unavailable', 'response_invalid', 'model_timeout'].includes(reply.service.reason) ? '模型未响应，仍可继续提问。' : '无需连接模型。';
+      this._tutorStatus(prefix + model);
       return reply;
     }
     _renderTutorReply(reply) {
       const log = get('tutor-log'), article = node('article', undefined, log); article.className = 'tutor-answer';
-      node('p', reply.service.mode === 'model' ? '检索结果 + AI 追问' : '检索结果 + 规则提示', article).className = 'tutor-mode';
+      node('p', reply.research?.results.length ? '联网资料摘录 + 本地解读' : reply.service.mode === 'model' ? '检索结果 + AI 追问' : '本地资料回答（无需模型）', article).className = 'tutor-mode';
       node('p', reply.answer.text, article).className = 'tutor-answer-text';
+      if (reply.research && reply.research.status !== 'disabled') {
+        const found = reply.research, section = node('details', undefined, article); section.open = true; section.className = 'tutor-research';
+        node('summary', `联网来源（${found.results.length}）`, section);
+        node('p', found.note, section).className = 'compare-note';
+        if (found.searchedAt) node('p', `检索时间：${new Date(found.searchedAt).toLocaleString()}${found.cached ? ' · 本轮使用五分钟内的检索缓存' : ''}`, section).className = 'compare-note';
+        found.results.forEach((record, i) => {
+          const url = window.AtlasTutorResearch.safeSourceUrl(record.url); if (!url) return;
+          const card = node('div', undefined, section); card.className = 'tutor-evidence-card';
+          const link = node('a', `[${i + 1}] ${record.source} · ${record.title}`, card); link.href = url; link.target = '_blank'; link.rel = 'noopener noreferrer';
+          const more = node('button', `继续探索：${record.title}`, card); more.type = 'button';
+          more.addEventListener('click', () => this.askTutor({ message: `继续查证：${record.title}`, research: { enabled: true } }).catch(error => this._tutorError(error)));
+        });
+        for (const item of window.AtlasTutorResearch.searchLinks(found.query)) {
+          const p = node('p', undefined, section), link = node('a', item.title, p); link.href = item.url; link.target = '_blank'; link.rel = 'noopener noreferrer';
+        }
+      }
       const evidence = node('details', undefined, article);
       node('summary', `证据与项目记录（${reply.evidence.length}）`, evidence);
       for (const record of reply.evidence) {
@@ -185,6 +259,8 @@
         });
       }
       node('p', `下一任务：${reply.nextTask.title}`, article).className = 'tutor-next-task';
+      const practice = node('button', '完成查证练习', article); practice.type = 'button';
+      practice.addEventListener('click', () => { void window.AtlasWorkspace.practice('tutor').catch(() => {}); });
       for (const action of reply.mapActions) {
         const title = action.type === 'locate' ? `地图定位：${action.place}（${action.year} 年）` : action.type === 'openPerson' ? '查看人物行迹' : action.type === 'comparePeriods' ? '打开这组地图对比' : '在实验室查看本次情景';
         const button = node('button', title, article); button.type = 'button';

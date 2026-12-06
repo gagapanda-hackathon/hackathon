@@ -1,7 +1,7 @@
 /* Evidence contracts shared by browser fallback and server tools. GPL-3.0. */
 (function (root) {
   'use strict';
-  const ENTITY_TYPES = ['place', 'person', 'event', 'milestone', 'journey', 'corridor'];
+  const ENTITY_TYPES = ['place', 'person', 'event', 'milestone', 'journey', 'corridor', 'poem'];
   const SKILLS = ['period_recognition', 'place_location', 'spatial_reasoning', 'evidence_use', 'variable_reasoning', 'argumentation'];
   const MISSING = '当前资料未提供可核验出处';
   const own = (object, key) => Object.prototype.hasOwnProperty.call(object, key);

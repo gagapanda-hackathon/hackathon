@@ -7,12 +7,13 @@ COPY scripts/topics scripts/topics
 COPY data/topics data/topics
 COPY data/sources data/sources
 COPY js js
+COPY assets/poetry/core.js assets/poetry/templates.js assets/poetry/
 COPY topics/assets topics/assets
-COPY index.html sitemap.xml llms.txt ./
+COPY index.html app-release.json sitemap.xml llms.txt ./
 RUN node scripts/check_distribution.cjs && node scripts/build_seo_topics.js --html-only
 
 FROM nginx:alpine
-COPY --chmod=a+rX index.html manifest.webmanifest robots.txt sitemap.xml llms.txt /usr/share/nginx/html/
+COPY --chmod=a+rX index.html app-release.json manifest.webmanifest robots.txt sitemap.xml llms.txt /usr/share/nginx/html/
 COPY --chmod=a+rX assets /usr/share/nginx/html/assets
 COPY --chmod=a+rX css /usr/share/nginx/html/css
 COPY --chmod=a+rX js /usr/share/nginx/html/js

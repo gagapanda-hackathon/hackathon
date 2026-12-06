@@ -240,6 +240,7 @@
       this._renderExperimentHistory();
     }
     async _openExperimentLab() {
+      root.AtlasWorkspace?.activate('experiments');
       this._initExperiments();
       const modeToken = this._workspaceModeToken = (this._workspaceModeToken || 0) + 1;
       const compareYear = this._comparePair?.b.year;
@@ -277,6 +278,7 @@
       }
     }
     async runExperiment(request) {
+      root.AtlasWorkspace?.activate('experiments');
       this._initExperiments();
       const sequence = ++this._experimentSequence;
       const modeToken = this._workspaceModeToken = (this._workspaceModeToken || 0) + 1;
@@ -326,6 +328,10 @@
       get('experiment-results').hidden = false; get('experiment-reflection').value = run.reflection || '';
       get('experiment-version').textContent = `模型 ${run.model} / ${run.modelVersion} · 数据 ${run.dataVersion}`;
       const body = get('experiment-ranking'); body.replaceChildren();
+      if (!get('experiment-practice')) {
+        const practice = element('button', '完成探究练习', get('experiment-results')); practice.id = 'experiment-practice'; practice.type = 'button';
+        practice.addEventListener('click', () => { void root.AtlasWorkspace.practice('experiment').catch(() => {}); });
+      }
       for (const row of run.outputs.slice().sort((a, b) => (a.rank ?? 99) - (b.rank ?? 99))) {
         const tr = element('tr', undefined, body);
         const routeCell = element('td', undefined, tr), button = element('button', row.title, routeCell); button.type = 'button'; button.disabled = !row.applicable;

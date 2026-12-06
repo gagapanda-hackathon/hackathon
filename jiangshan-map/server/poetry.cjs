@@ -16,24 +16,26 @@ const bootstrap = '<script defer src="./assets/poetry/core.js"></script>\n' +
   '<script defer src="./assets/poetry/panel.js"></script>\n';
 
 function addPoetry(html) {
+  if (html.includes('js/atlas_workspace_boot.js')) return html;
   if (html.includes('src="./assets/poetry/panel.js"')) return html;
   if (!html.includes('</body>')) throw new Error('找不到地图首页的 body 结束标签。');
   return html.replace('</body>', bootstrap + '</body>');
 }
 
 function modelSettings(env = process.env) {
-  if (!env.POETRY_MODEL) return null;
-  const base = new URL(env.POETRY_BASE_URL || 'http://127.0.0.1:11434');
+  const shared = !env.POETRY_MODEL && env.AI_PROVIDER === 'openai-compatible' && env.AI_MODEL && env.AI_API_KEY && env.AI_API_BASE_URL;
+  if (!env.POETRY_MODEL && !shared) return null;
+  const base = new URL(env.POETRY_BASE_URL || (shared ? env.AI_API_BASE_URL : 'http://127.0.0.1:11434'));
   const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(base.hostname);
   if (base.username || base.password || base.search || base.hash ||
       (base.protocol !== 'https:' && !(base.protocol === 'http:' && loopback))) {
     throw new Error('诗词模型地址须使用 HTTPS 或本机 HTTP。');
   }
-  const ollama = env.POETRY_PROVIDER !== 'openai-compatible';
+  const ollama = !shared && env.POETRY_PROVIDER !== 'openai-compatible';
   if (ollama && !loopback) throw new Error('Ollama 模式需要本机模型服务。');
   return {
     url: base.href.replace(/\/+$/, '') + (ollama ? '/api/chat' : '/chat/completions'),
-    model: env.POETRY_MODEL, key: env.POETRY_API_KEY || '', ollama,
+    model: env.POETRY_MODEL || env.AI_MODEL, key: env.POETRY_API_KEY || (shared ? env.AI_API_KEY : '') || '', ollama,
     timeout: Math.min(600000, Math.max(5000, Number(env.POETRY_TIMEOUT_MS) || 120000))
   };
 }
@@ -106,15 +108,17 @@ function json(res, status, body) {
 }
 
 function createPoetryServer({ config = modelSettings(), fetchImpl = fetch, tutorConfig = fromEnvironment() } = {}) {
-  const atlas = createTutorServer({ ...tutorConfig, serveStatic: true });
+  const serveStatic = tutorConfig.serveStatic !== false;
+  const atlas = createTutorServer({ ...tutorConfig, serveStatic });
   const tutor = atlas.listeners('request')[0];
   atlas.removeListener('request', tutor);
-  const html = addPoetry(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'));
+  const html = serveStatic ? addPoetry(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8')) : '';
   let active = 0;
   let catalogue;
   atlas.on('request', async (req, res) => {
-    const url = new URL(req.url, 'http://localhost');
-    if ((url.pathname === '/' || url.pathname === '/index.html') && ['GET', 'HEAD'].includes(req.method)) {
+    let url;
+    try { url = new URL(req.url, 'http://localhost'); } catch (_) { req.resume(); json(res, 400, { error: '请求地址无效。' }); return; }
+    if (serveStatic && (url.pathname === '/' || url.pathname === '/index.html') && ['GET', 'HEAD'].includes(req.method)) {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
       res.end(req.method === 'HEAD' ? undefined : html);
       return;
@@ -146,7 +150,8 @@ function createPoetryServer({ config = modelSettings(), fetchImpl = fetch, tutor
       let document;
       try { document = Core.poem(JSON.parse(await readBounded(req, MAX_REQUEST))); }
       catch (error) { json(res, 400, { error: error instanceof SyntaxError ? '原文数据格式有误。' : error.message }); return; }
-      const proposed = await generate(document, config, fetchImpl, controller.signal);
+      const stopped = new Promise((_, reject) => controller.signal.addEventListener('abort', () => reject(new Error('timeout')), { once: true }));
+      const proposed = await Promise.race([generate(document, config, fetchImpl, controller.signal), stopped]);
       if (!catalogue) {
         const atlasData = new AtlasDomainService().getAtlas();
         catalogue = Core.atlasCatalogue(atlasData.lore, atlasData.dynasties);

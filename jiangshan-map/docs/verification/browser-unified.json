@@ -1,0 +1,21 @@
+{
+  "version": "2.2.0",
+  "distribution": "public",
+  "realModelUsed": false,
+  "allFeaturesSingleOrigin": "PASS",
+  "lazyComparePoetryTutor": "PASS",
+  "lessonToTutor": "PASS",
+  "exclusiveOverlaysAndReturn": "PASS",
+  "deepLinks": "PASS",
+  "retryAfterModuleFailure": "PASS",
+  "latestIntentWins": "PASS",
+  "mobile": {
+    "body": 375,
+    "width": 375,
+    "right": 369,
+    "bottom": 806,
+    "height": 812,
+    "poetryEntryRight": 308.015625
+  },
+  "uncaughtErrors": []
+}

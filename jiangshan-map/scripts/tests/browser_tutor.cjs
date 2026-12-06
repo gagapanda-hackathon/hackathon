@@ -8,7 +8,7 @@ const { AtlasDomainService } = require('../../server/atlas_domain.cjs');
 const { withBrowser } = require('./browser_session.cjs');
 const domain = new AtlasDomainService(), servers = [];
 async function host(options = {}) {
-  const server = createTutorServer({ domain, serveStatic: true, rateLimit: 120, ...options });
+  const server = createTutorServer({ domain, serveStatic: true, rateLimit: 120, researchEnabled: false, ...options });
   servers.push(server); server.listen(0, '127.0.0.1'); await once(server, 'listening');
   return `http://127.0.0.1:${server.address().port}`;
 }
@@ -67,12 +67,12 @@ async function main() {
     assert.equal(await evaluate("getComputedStyle(document.getElementById('experiment-panel')).visibility"), 'visible');
     // Simulate a missing HTTP gateway while retaining the static public assets.
     await cdp('Network.setBlockedURLs', { urls: ['*/api/ai/tutor', '*://fonts.googleapis.com/*', '*://fonts.gstatic.com/*'] });
-    const offline = await evaluate("atlasAPI.askTutor({message:'苏轼',context:{year:1080}})");
+    const offline = await evaluate("atlasAPI.askTutor({message:'苏轼',context:{year:1080},research:{enabled:false}})");
     assert.equal(offline.service.reason, 'network_unavailable'); assert(offline.evidence.some(e => e.chapter?.includes('卷338')));
-    const offlineHex = await evaluate("atlasAPI.askTutor({message:'为什么河西走廊重要？',context:{year:741}})");
+    const offlineHex = await evaluate("atlasAPI.askTutor({message:'为什么河西走廊重要？',context:{year:741},research:{enabled:false}})");
     assert(offlineHex.answer.text.includes('河西')); assert(offlineHex.uncertainties.includes('当前资料未提供可核验出处'));
     await screenshot('tutor-local-fallback.png');
-    const races = await evaluate(`(async()=>{const a=atlasAPI.askTutor({message:'苏轼',context:{year:1080}});const b=atlasAPI.askTutor({message:'长安',context:{year:741}});
+    const races = await evaluate(`(async()=>{const a=atlasAPI.askTutor({message:'苏轼',context:{year:1080},research:{enabled:false}});const b=atlasAPI.askTutor({message:'长安',context:{year:741},research:{enabled:false}});
       await Promise.all([a,b]);return atlasApp._tutorLastReply.answer.text;})()`);
     assert(races.includes('长安'));
     await evaluate("document.getElementById('tutor-clear').click()");

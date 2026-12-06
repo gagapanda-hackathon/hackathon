@@ -18,7 +18,18 @@ function copyTree(from, to) {
     }
   } else if (stat.isFile()) { fs.mkdirSync(path.dirname(to), { recursive: true }); fs.copyFileSync(from, to); }
 }
-function buildAcademic({ source = path.resolve(ROOT, '../hackathon-main/jiangshan-map'), outDir = path.join(ROOT, '_academic'), root = ROOT } = {}) {
+function defaultAcademicSource() {
+  const candidates = [
+    path.resolve(ROOT, '../hackathon-main/jiangshan-map'),
+    path.resolve(ROOT, '../../hackathon-main/jiangshan-map'),
+    path.resolve(ROOT, '../../.integration-work/academic-before-final-build')
+  ];
+  return candidates.find(candidate => fs.existsSync(path.join(candidate, 'data', 'atlas', 'prefecture_baseline.json')))
+    || candidates[0];
+}
+
+function buildAcademic({ source = defaultAcademicSource(), outDir = path.join(ROOT, '_academic'), root = ROOT } = {}) {
+  if (!fs.existsSync(source)) throw new Error('找不到完整学术数据；可用 --source 指定完整输入目录，或用 scripts/start_local.cjs --public 启动公开版。');
   source = fs.realpathSync(source); outDir = path.resolve(outDir); root = fs.realpathSync(root);
   if (source === root || outDir === source || source.startsWith(outDir + path.sep) || outDir.startsWith(source + path.sep)) throw new Error('Academic input must remain separate from source and output.');
   const { doc } = loadSources(source);
@@ -32,7 +43,7 @@ function buildAcademic({ source = path.resolve(ROOT, '../hackathon-main/jiangsha
   fs.writeFileSync(path.join(outDir, 'package.json'), JSON.stringify({ name: 'jiangshan-local-academic', private: true, type: 'commonjs' }) + '\n');
   copyTree(path.join(root, 'scripts'), path.join(outDir, 'scripts'));
   for (const rel of ['README.md', 'README_ZH.md', 'README_ZH_HANT.md', 'README_JA.md', 'CONTRIBUTING.md', 'CONTRIBUTING_ZH.md', 'skills/jiangshan-atlas']) copyTree(path.join(root, rel), path.join(outDir, rel));
-  for (const rel of ['server/atlas_domain.cjs', 'server/ai/tutor_gateway.cjs']) copyTree(path.join(root, rel), path.join(outDir, rel));
+  for (const rel of ['server/app.cjs', 'server/poetry.cjs', 'server/atlas_domain.cjs', 'server/ai/tutor_gateway.cjs']) copyTree(path.join(root, rel), path.join(outDir, rel));
   copyTree(path.join(root, 'data/dataset-profile.json'), path.join(outDir, 'data/dataset-profile.json'));
   const profile = { id: 'local-academic-user-data', distribution: 'local-academic', redistributionAllowed: false,
     modernProvinces: 'provided', historicalPrefectures: 'provided',
@@ -49,7 +60,7 @@ function buildAcademic({ source = path.resolve(ROOT, '../hackathon-main/jiangsha
   html = html.replace('<head>', '<head>\n<meta name="robots" content="noindex,nofollow">');
   const academicHash = createHash('sha256').update(fs.readFileSync(path.join(root, 'js/atlas_academic.js'))).digest('hex').slice(0, 8);
   html = html.replace('</head>', `<script defer src="js/atlas_academic.js?v=${academicHash}"></script>\n</head>`);
-  html = html.replace('id="txt-seal">江山时序</span>', 'id="txt-seal">江山时序</span><span id="academic-edition" role="note" aria-label="本地学术版，仅限学术非商用，不得再分发" style="font-size:12px;white-space:nowrap;margin-left:6px;color:#7b4934">本地学术版</span>');
+  html = html.replace('id="txt-seal">江山时序</span>', 'id="txt-seal">江山时序</span><span id="academic-edition" role="note" aria-label="本地学术版，仅限学术非商用，不得再分发" style="font-size:12px;white-space:nowrap;margin-left:6px;color:#7b4934"><span class="academic-long">本地学术版</span><span class="academic-short" aria-hidden="true">学术版</span></span>');
   if (!html.includes('window.ATLAS_DATASET_PROFILE = {"id":"local-academic-user-data"')) throw new Error('Academic profile injection failed.');
   fs.writeFileSync(path.join(outDir, 'index.html'), html);
   fs.appendFileSync(path.join(outDir, 'UPSTREAM.md'), '\n本产物为本地学术版，包含用户提供的郡州府边界；仅限学术非商用，不得再分发。\n');
@@ -63,7 +74,8 @@ function buildAcademic({ source = path.resolve(ROOT, '../hackathon-main/jiangsha
   fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
   const result = { distribution: profile.distribution, redistributionAllowed: false, sourceLayers, sourceFeatures: doc.features.length,
     sourceIndexSha256: createHash('sha256').update(fs.readFileSync(path.join(source, 'data/atlas/index.json'))).digest('hex'),
-    baselineSha256: createHash('sha256').update(fs.readFileSync(baseline)).digest('hex'), outDir };
+    baselineSha256: createHash('sha256').update(fs.readFileSync(baseline)).digest('hex'),
+    appFingerprint: require('./local_app.cjs').appFingerprint(root), version: require(path.join(root, 'app-release.json')).version, outDir };
   fs.writeFileSync(path.join(outDir, 'academic-build.json'), JSON.stringify(result, null, 2) + '\n');
   return result;
 }
@@ -76,4 +88,4 @@ if (require.main === module) {
     console.log(JSON.stringify(buildAcademic(options), null, 2));
   } catch (error) { console.error(error.message); process.exitCode = 1; }
 }
-module.exports = { buildAcademic };
+module.exports = { buildAcademic, defaultAcademicSource };

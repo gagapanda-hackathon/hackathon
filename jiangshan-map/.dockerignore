@@ -3,6 +3,8 @@
 _site
 _site-*
 _academic
+_academic-next-*
+_local-backups
 .worktrees
 docs
 issues

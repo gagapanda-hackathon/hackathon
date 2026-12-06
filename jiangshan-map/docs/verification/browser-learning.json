@@ -1,0 +1,23 @@
+{
+  "version": "2.2.0",
+  "distribution": "public",
+  "realModelUsed": false,
+  "poetryFirstAttempt": true,
+  "methodFeedback": [
+    "compare",
+    "experiment",
+    "tutor"
+  ],
+  "persistedAndCleared": true,
+  "summaryOptInAndMinimal": true,
+  "lazyAndRetry": true,
+  "blockedStorageHandled": true,
+  "mobile": {
+    "width": 375,
+    "body": 375,
+    "right": 367,
+    "bottom": 651.734375,
+    "height": 812
+  },
+  "uncaughtErrors": []
+}

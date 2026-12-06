@@ -1,0 +1,47 @@
+{
+  "version": "2.1.0",
+  "date": "2026-12-06",
+  "features": ["map", "compare", "experiments", "tutor", "poetry"],
+  "tests": { "passed": 70, "failed": 0, "skipped": 0 },
+  "browserReports": ["browser-unified.json", "browser-unified-academic.json", "browser-compare.json", "browser-tutor.json", "browser-tutor-research.json", "browser-staged.json"],
+  "poetryBrowser": "PASS: read, edit, exercise, presentation, import/export and mobile",
+  "responsiveAudit": "PASS: 1280x800, 768x1024, 375x812",
+  "performance": {
+    "previousSyncGzipBytes": 365250,
+    "syncGzipBytes": 356929,
+    "savedBytes": 8321,
+    "ceilingBytes": 365291,
+    "syncScriptCount": 8,
+    "firstComparePanelFeedbackMs": 0.7,
+    "cachedComparisonMs": 22.4,
+    "environment": "Windows headless Chrome; not a physical phone benchmark"
+  },
+  "startup": {
+    "command": "start-local.cmd",
+    "workingDirectory": "C:\\Users\\华为",
+    "version": "2.1.0",
+    "distribution": "local-academic",
+    "port": 8788,
+    "pageStatus": 200,
+    "poetryEntryPresent": true,
+    "poetryApiAvailable": true,
+    "localLessonAnswer": true,
+    "tutorMode": "rules",
+    "testProcessStopped": true
+  },
+  "automaticRefresh": {
+    "backupAndSwitch": "PASS",
+    "sourceDataPreserved": "PASS",
+    "environmentFilePreserved": "PASS",
+    "unchangedCodeDoesNotRebuild": "PASS",
+    "unknownDirectoryNotOverwritten": "PASS"
+  },
+  "artifacts": { "public": "_site-2.1-final", "publicFiles": 530, "localAcademic": "_academic", "previousLocalBuilds": "_local-backups" },
+  "checks": { "publicDistribution": "PASS", "sourceBundleConsistency": "PASS", "sourceAudit": "PASS", "assetHashes": 35, "fastAtlasValidation": "PASS" },
+  "fullHistoricalRegressionRun": false,
+  "realModelProviderTested": false,
+  "dockerTested": false,
+  "remoteCiRun": false,
+  "deployed": false,
+  "learningProfileImplemented": false
+}

@@ -52,9 +52,9 @@
     "blockedStorageHandled": true,
     "latestRequestWins": true
   },
-  "panelFeedbackMs": 1.199999988079071,
-  "firstPairMs": 31.69999998807907,
-  "cachedPairMs": 33.80000001192093,
+  "panelFeedbackMs": 1.0999999642372131,
+  "firstPairMs": 49.69999998807907,
+  "cachedPairMs": 30.799999952316284,
   "mobile": {
     "left": 8,
     "right": 367,

@@ -1,0 +1,40 @@
+{
+  "version": "2.2.0",
+  "date": "2026-12-06",
+  "baseCommit": "82e3d97b053dd9d89ef55135a8c9f94c568a79bd",
+  "features": ["map", "compare", "experiments", "tutor", "poetry", "learning"],
+  "tests": { "passed": 83, "failed": 0, "skipped": 0, "learningCore": 13 },
+  "browserReports": ["browser-learning.json", "browser-unified.json", "browser-compare.json"],
+  "localAcademicLearningBrowser": "PASS; local-only report and screenshots excluded from publication",
+  "responsiveAudit": "PASS: 1280x800, 768x1024, 375x812; headless Chrome, not a physical device",
+  "learning": {
+    "storageKey": "jiangshan.learning.v1",
+    "skillCount": 6,
+    "recentTaskLimit": 30,
+    "initialMastery": null,
+    "formula": "(scoreTotal + 2) / (attempts + 4)",
+    "poetryFirstAttemptOnly": true,
+    "methodTasks": ["compare", "experiment", "tutor"],
+    "tutorSharingDefault": false,
+    "optInFields": ["skill.id", "skill.mastery"],
+    "blockedStorageAndDeletionFailureTested": true
+  },
+  "performance": { "syncScriptCount": 8, "syncGzipBytes": 357204, "ceilingBytes": 365291, "lazyBundleCount": 25 },
+  "fullHistoricalValidation": {
+    "result": "PASS",
+    "mode": "public data; restricted prefecture geometry explicitly omitted",
+    "snapshots": 224,
+    "borderAnchors": 17855,
+    "fixtures": 6,
+    "historicalPolygons": 10134,
+    "elapsedMs": 44831.8,
+    "python": "PYTHON environment variable points to installed Python"
+  },
+  "checks": { "sourceBundleConsistency": "PASS", "sourceAudit": "PASS", "assetHashCount": 37, "seo": "PASS", "publicDistribution": "PASS" },
+  "publicArtifact": { "directory": "_site-2.2.0", "files": 532, "learningAssetsIncluded": true, "restrictedGeometryIncluded": false },
+  "realModelProviderTested": false,
+  "dockerTested": false,
+  "physicalPhoneTested": false,
+  "productionLoadTested": false,
+  "remoteCi": "See GitHub Actions for the published commit; this file records local verification"
+}

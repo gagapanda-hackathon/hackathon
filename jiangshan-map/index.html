@@ -405,16 +405,15 @@
   <link rel="stylesheet" href="css/style.css?v=834b71c9" />
   <link rel="stylesheet" href="css/compare.css?v=13632ebf" />
   <link rel="stylesheet" href="css/experiments.css?v=e1562478" />
-  <link rel="stylesheet" href="css/tutor.css?v=f437b1bf" />
+  <link rel="stylesheet" href="css/tutor.css?v=921c0401" />
   <script defer src="js/china_geo_data.js?v=9a794924"></script>
   <script defer src="js/atlas_boot.js?v=cdf81bc4"></script>
   <script defer src="js/map_data.js?v=1cc5b429"></script>
   <script defer src="js/lore_core.js?v=886dbc8e"></script>
-  <script defer id="atlas-app-script" src="js/app.js?v=7125dd1b" data-v-tutor-domain="1a03f36a" data-v-tutor-core="c61ada2b" data-v-tutor="9c3faa56" data-v-snapshots="c13eb7d5" data-v-i18n="2d7974b8" data-v-lore="17678adf" data-v-pinyin="60b33524" data-v-hant="3afdab47" data-v-quiz="619ebc60" data-v-quiz-poster="9aee99b3" data-v-narrator="d9f546a1" data-v-sources="56840545" data-v-person="c566b817" data-v-genealogy="0b8a8eb4" data-v-api="8ce4ce81" data-v-feedback="47a81264" data-v-annotate="824b4fd0"></script>
+  <script defer id="atlas-app-script" src="js/app.js?v=7125dd1b" data-v-learning="25791d8b" data-v-learning-css="eb73d8ab" data-v-compare="84334c31" data-v-poetry-panel="36a91084" data-v-poetry-css="980bb035" data-v-tutor-research="52ebf241" data-v-tutor-poetry-core="234e0410" data-v-tutor-poetry="d4b6a9fa" data-v-tutor-domain="598c6ca3" data-v-tutor-core="7618e1d0" data-v-tutor="5046d68f" data-v-snapshots="c13eb7d5" data-v-i18n="2d7974b8" data-v-lore="17678adf" data-v-pinyin="60b33524" data-v-hant="3afdab47" data-v-quiz="619ebc60" data-v-quiz-poster="9aee99b3" data-v-narrator="d9f546a1" data-v-sources="56840545" data-v-person="c566b817" data-v-genealogy="0b8a8eb4" data-v-api="8ce4ce81" data-v-feedback="47a81264" data-v-annotate="824b4fd0"></script>
   <script defer src="js/atlas_search.js?v=6f94f944"></script>
-  <script defer src="js/atlas_compare.js?v=7d20a31b"></script>
-  <script defer src="js/atlas_experiments.js?v=efb8baeb"></script>
-  <script defer src="js/atlas_tutor_boot.js?v=c3841642"></script>
+  <script defer src="js/atlas_experiments.js?v=b4f3b67d"></script>
+  <script defer src="js/atlas_workspace_boot.js?v=80468051"></script>
   <meta name="description" id="meta-description" content="交互式中国历史地图时间轴（公元前403年战国三家分晋至现代）：浏览18个朝代200+多阶段历史疆域、州郡道省政区、黄河改道水系、历代古城古今地名对照（点地溯源）、天下名关与青史人物行迹，支持现代省界对照、古地名挑战与简繁中英三语。" />
   <meta name="keywords" content="江山时序,江山时序历史地图,中国历史地图,历史地图时间轴,历代疆域变迁,中国历代地图,古今地名对照,政区沿革查询,点地溯源,古诗词路线地图,战国七雄地图,秦朝郡县地图,西汉地图,西域都护府,三国地图,东晋十六国地图,南北朝地图,唐朝地图,五代十国地图,燕云十六州,北宋地图,南宋地图,大理国地图,元朝行省地图,明朝地图,清朝地图,名关雄隘,函谷关,潼关,剑门关,雁门关,玉门关,山海关,张骞出使西域路线,诸葛亮北伐路线,玄奘西行路线,李白壮游路线,杜甫闻官军收河南河北路线,苏轼贬谪路线,文天祥过零丁洋路线,王阳明行迹,长平之战地图,赤壁之战地图,淝水之战地图,Historical Atlas of China,Chinese History Map Timeline,Jiangshan Atlas" />
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
@@ -809,6 +808,9 @@
         <button id="act-compare" class="action-btn subtle" type="button" aria-expanded="false" aria-controls="compare-panel">时空对比</button>
         <button id="act-experiments" class="action-btn subtle" type="button" aria-expanded="false" aria-controls="experiment-panel">实验室</button>
         <button id="act-tutor" class="action-btn subtle" type="button" aria-expanded="false" aria-controls="tutor-panel">AI 导师</button>
+        <button id="act-poetry" class="action-btn subtle" type="button" aria-expanded="false" aria-controls="atlas-poetry">古诗词</button>
+        <button id="act-learning" class="action-btn subtle" type="button" aria-expanded="false" aria-controls="learning-panel">学习记录</button>
+        <span id="workspace-status" class="compare-note" role="status" aria-live="polite"></span>
         <button id="act-challenge" class="action-btn subtle challenge-trigger-btn" type="button" aria-pressed="false" title="舆图小试 · 古地名定位挑战">
           <svg class="btn-svg" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
             <circle cx="8" cy="8" r="5.2" fill="none" stroke="currentColor" stroke-width="1.35"/>
@@ -1041,10 +1043,18 @@
             <button id="compare-reset" type="button">复位镜头</button>
             <button id="compare-share" type="button" disabled>分享链接</button>
             <button id="compare-export" type="button" disabled>导出说明 JSON</button>
+            <button id="compare-practice" type="button" disabled>完成探究练习</button>
             <button id="compare-png" type="button" disabled>导出 PNG</button>
             <button id="compare-jump" type="button" hidden>在普通地图查看此年份</button>
           </div>
           <label class="compare-link-label">分享链接<input id="compare-link" type="url" readonly hidden aria-label="可复制的对比链接" /></label>
+        </section>
+
+        <section id="learning-panel" class="compare-panel learning-panel" aria-labelledby="learning-title" hidden>
+          <div class="compare-heading"><h2 id="learning-title" tabindex="-1">本机学习记录</h2><button id="learning-close" type="button" aria-label="关闭学习记录">×</button></div>
+          <div id="learning-body"></div>
+          <div class="compare-actions"><button id="learning-export" type="button">导出记录</button><button id="learning-clear" type="button">清空学习记录</button></div>
+          <div id="learning-clear-confirm" hidden><p>清空此浏览器中的学习记录？</p><button id="learning-clear-yes" type="button">确认清空</button><button id="learning-clear-no" type="button">取消</button></div>
         </section>
 
         <section id="experiment-panel" class="compare-panel experiment-panel" aria-labelledby="experiment-heading" hidden>

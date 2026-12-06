@@ -1331,11 +1331,14 @@ async function runTraceGenealogySuite(ctx) {
     ['assets/preview_journey_sushi_en.webp', 'assets/preview_journey_sushi.webp'],
     ['assets/preview_quiz_challenge_en.webp', 'assets/preview_quiz_challenge.webp'],
   ]) {
-    assert(readmeSrc.includes(enAsset), `README.md must reference English preview ${enAsset}`);
     assert(readmeZhSrc.includes(zhAsset), `README_ZH.md must reference Chinese preview ${zhAsset}`);
     assert(fs.existsSync(path.join(ROOT, enAsset)), `Missing preview asset file ${enAsset}`);
     assert(fs.existsSync(path.join(ROOT, zhAsset)), `Missing preview asset file ${zhAsset}`);
   }
+  assert(readmeSrc.includes('https://gagapanda-hackathon.github.io/hackathon/') &&
+    readmeSrc.includes('学习记录') && readmeSrc.includes('本地学术版') && readmeSrc.includes('https://github.com/DeanChensj/jiangshan-map') &&
+    !readmeSrc.includes('https://example.com/') && !readmeSrc.includes('raw.githubusercontent.com//'),
+    'Team README must document the current site, learning records, distribution limits and upstream attribution without placeholder links');
 
   // 23p. Verify Republic of China Warlord Era (1916–1928) multi-faction snapshots (s_roc_a0, s_roc_w1..w4, s_roc_a)
   for (const [rk, expectedTitles] of [
