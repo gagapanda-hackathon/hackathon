@@ -742,7 +742,7 @@ async function runSearchRuntimeSuite(ctx) {
             null,
             'Official cross-origin ?embed=1 iframe must be allowed'
           );
-          for (const okHost of ['localhost', 'www.localhost', 'localhost', '127.0.0.1', '[::1]']) {
+          for (const okHost of ['localhost', 'www.localhost', 'localhost', '127.0.0.1', '[::1]', 'gagapanda-hackathon.github.io']) {
             assert.strictEqual(
               guard.detectWrapperContext({ ...baseEnv, hostname: okHost }),
               null,
